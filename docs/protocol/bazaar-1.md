@@ -21,7 +21,7 @@ GET <url>/.well-known/bazaar
 ```
 
 ```json
-{ "bazaar": 1, "name": "kikuchiharuma", "url": "https://machiya-kikuchiharuma.fly.dev", "key": "MCowBQYDK2VwAyEA..." }
+{ "bazaar": 1, "name": "kikuchiharuma", "url": "https://machiya-kikuchiharuma.fly.dev", "key": "MCowBQYDK2VwAyEA...", "spec": "https://uni.ba/protocol/bazaar-1.html" }
 ```
 
 | 項目 | 意味 |
@@ -30,6 +30,7 @@ GET <url>/.well-known/bazaar
 | `name` | 地所の名前。英小文字・数字・ハイフン、40 字まで。相手からはこの名前で呼ばれる(ドメインを移しても切れない) |
 | `url` | 地所の外から届く URL |
 | `key` | 地所の Ed25519 公開鍵(SPKI DER を base64) |
+| `spec` | この仕様のありか(任意) |
 
 - 認証なしで読めるようにします。
 - 名乗りに、この表に無い項目があってもかまいません(下の「版がずれたとき」)。
