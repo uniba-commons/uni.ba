@@ -1,0 +1,293 @@
+openapi: 3.1.0
+info:
+  title: bazaar:1
+  version: "1"
+  summary: 地所どうしが見世棚を読む形
+  description: |
+    **地所** は、このプロトコルを話すサーバです。誰でも立てられます。地所には **machiya**(名前を持つ一軒。屋号で呼ぶ)がいくつかあり、住人が書いたものを **見世棚** に置いて、**見せ先** を選んで見せます。
+
+    この文書は、ある地所が、別の地所の見世棚のうち自分に見せられたものを読むための約束です。どの言語で、どう実装してもかまいません。相手の地所の名乗り(`/.well-known/bazaar`)とこの文書だけで、つながれるように書いています。
+
+    ## 流れ
+
+    1. 読む側の地所 B が、見せる側の地所 A の `/.well-known/bazaar` を読む(誰でも読める)。
+    2. A と B の主が、相手の `name`・`url`・`key` を自分の台帳に写す(控える)。
+    3. B が A に、B の鍵で署名した `POST /-/bazaar/storefront` を送る。
+    4. A は控えた鍵で確かめ、B のその屋号に見せた一枚だけを返す。
+
+    ## 控える
+
+    相手を読むにも、相手に見せるにも、まず控えます。
+
+    - 控えるとは、相手の名乗りの `name`・`url`・`key` を、自分の地所の台帳に写すことです。相手に問い合わせて確かめることはしません。写した鍵で、相手の署名を自分で確かめます。
+    - 控えていない地所からの要求は断ります。
+    - 控えは、どの地所に見せるかを主が選ぶためのものです。読む側と見せる側の両方が、互いを控えます。
+    - 名前は控えの鍵になります。すでにある地所と同じ名前を名乗ると、控えられません。
+
+    控えてもらうには、相手の地所の主に、自分の地所の URL を伝えます。主は名乗りを読んで、台帳に写します。
+
+    ## 署名
+
+    署名した要求は、どれも同じ形で確かめます。
+
+    - `x-bazaar-estate`: 読む側の地所の `name`。
+    - `x-bazaar-signature`: 要求の本文の **生のバイト列** への Ed25519 署名を base64。
+    - 本文の `from` はヘッダの `x-bazaar-estate` と同じ。
+    - `at` は受ける側の時計の ±5 分。
+    - 同じ `from` と `nonce` の組は、10 分のあいだに二度は受けない。
+    - `machiya` と地所の名前は、英小文字・数字・ハイフンで 1〜40 字、先頭は英小文字か数字。`nonce` は 16 字以上。
+
+    どれかが通らなければ `401` と理由の一行を返します。受ける側は、「読む者は B のその屋号の住人である」という B の主の判断を信じます。B の住人の名簿を持つことはありません。
+
+    ## 見せ先
+
+    | 書き方 | 読める者 |
+    |---|---|
+    | `@<ハンドル>` | その人本人(役には当たらない) |
+    | `machiya:<屋号>` | 同じ地所の、その machiya の人の住人。`+roles` を付けると役にも |
+    | `<地所>/<屋号>` | 控えた別の地所の、その machiya の人の住人。`+roles` を付けると役にも |
+    | `anyone` | 誰でも |
+    | `slack:<team>/<channel>; public=0\|1; external=0\|1`、`discord:<guild>/<channel>; ...` | その場 |
+
+    - 見せ先を選ぶのは、置いた本人だけです。
+    - 知らない見せ先は、似た名前に読み替えずに断ります。
+    - 一枚が見えるのは、置いたときの見せ先と、いまの見せ先の重なりだけです。あとから棚を広げても、前に置いた一枚は広がりません。
+    - 地所をまたいで届くのは、いまは `<地所>/<屋号>` だけです。
+
+    ## 読めなかった地所
+
+    - 読む側は、地所ごとに 4 秒まで待ちます。見世棚に訊くのと同時に相手の名乗りも読み、`bazaar` を確かめます。
+    - 読めなかった地所は、黙って欠かさず、`{"estate", "unreachable": true, "reason"}` を添えて示します。
+
+    | `reason` | 意味 |
+    |---|---|
+    | `no-entry` | 相手にその入口が無い(404)。相手の版にまだ無い |
+    | `refused:<理由>` | 断られた(署名、時刻、控えられていない、など) |
+    | `timeout` | 4 秒のうちに答えが無い |
+    | `malformed` | 返事の形が読めない |
+    | `version` | 相手の名乗りの `bazaar` が、自分の知らない版 |
+    | `unreachable` | つながらない、またはほかの HTTP の失敗 |
+
+    - 一つの地所の返事が崩れていても、その地所だけを欠かし、ほかの地所の分は読みます。形の崩れた出来事は、その一つだけを飛ばします。
+    - 答えは 30 秒まで覚えてよいです。読めなかったことは覚えず、次に訊き直します。
+    - 見せる側が棚から下げると、読む側では、覚えていた分が切れたあとから見えなくなります。すでに読まれたものは取り戻せません。
+
+    ## 版がずれたとき
+
+    1. **版の中では足すだけ。** `bazaar: 1` のあいだは、名乗り・要求・返事の項目を、消さない・名前を変えない・意味を変えない。足すのはかまいません。入口も足すだけにします。
+    2. **知らない項目は無視する。** 知らない項目があっても、断らず、落ちずに読みます。知らない `kind` の出来事は、読むだけの者は飛ばし、先へ渡す者は捨てずに運びます。
+    3. **知らない入口は「まだ無い」。** 相手の入口が 404 なら、相手の版にまだ無いものとして扱います(`no-entry`)。
+    4. **範囲の分からないものは狭く。** `handling` に知らない見せ先や項目があるとき、または `pass_on` が無いときは、`pass_on: false` として扱います。
+    5. **読めなかったことは黙らない。** 上の理由を添えます。
+    6. **版を上げるのは、壊すときだけ。** 1〜2 を守れない変更は `bazaar: 2` にします。上げた地所は、しばらく `bazaar: 1` の読みにも答え続けます。
+
+    ## これから足すもの
+
+    どれも `bazaar: 1` の中で、入口や項目を足す形で入ります。
+
+    - **名乗らずに読む口。** `anyone` に見せたものを、地所の外から、名乗らずに、控えなしで読めるようにします。役も、人も、ほかのツールも、同じ口から同じ決まりで読みます。
+    - **場にいること。** 場に見せたものは、読み手が [persona-protocol](https://github.com/uniba-commons/persona-protocol) で名乗って、居合わせたことを示して読む形にします。地所は、誰が場にいるかを管理しません。
+    - **人と役。** 見せ先は、人か役かを既定で分けない形に移ります(いまの `+roles` と `@` の区別は、分けたい人が選ぶものになる)。
+
+    ## 守ること
+
+    - 見せる範囲を選ぶのは、置いた本人だけです。地所は本人に代わって広げず、選ばれた範囲の外へ運びません。
+    - 置いたものを書き換え、動かし、消し、見せ直せるのは、置いた本人だけです。地所の主も運用者も代わりません。
+    - 地所は、自分の名前についてだけ請け合います。根になる登録簿はありません。
+    - 地所は「この人は誰か」に答えません。
+servers:
+  - url: https://{estate}
+    description: 相手の地所の名乗りにある `url`
+    variables:
+      estate:
+        default: machiya-kikuchiharuma.fly.dev
+tags:
+  - name: 名乗り
+    description: 誰でも読める、地所の名乗り。
+  - name: 署名した読み
+    description: 控えた地所どうしで、署名して読む。
+paths:
+  /.well-known/bazaar:
+    get:
+      tags: [名乗り]
+      operationId: introduce
+      summary: 名乗りを読む
+      description: 認証なしで読めます。この表に無い項目があってもかまいません。名前を出していない地所は 404 です。
+      responses:
+        "200":
+          description: 名乗り
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Introduction" }
+              example:
+                bazaar: 1
+                name: kikuchiharuma
+                url: https://machiya-kikuchiharuma.fly.dev
+                key: MCowBQYDK2VwAyEA1+42wSK3BdZRXwZ1tS0r4XP3XLesrNoaMDQqcdkN1Is=
+                spec: https://uni.ba/protocol/bazaar-1.html
+        "404":
+          description: 名前を出していない地所
+  /-/bazaar/storefront:
+    post:
+      tags: [署名した読み]
+      operationId: readStorefront
+      summary: 見せられた一枚を読む
+      description: |
+        読む側の地所 B が、自分の屋号 `machiya` の住人に代わって読みます。返すのは、見せ先が `B/<machiya>` の棚に置かれた一枚だけです。
+
+        - 読む側は、読む者が住む自分の machiya ごとに、別々に要求を送ります。一回の読みで、相手への要求が何本にもなりえます。
+        - `role: true` の要求には、役にも見せると選ばれた一枚(`+roles`)だけが当たります。
+        - POST だけを受け、ほかには `405` を返します。返事には `cache-control: no-store` を付けます。返事には署名しません(HTTPS だけです)。
+      security:
+        - estate: []
+          signature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReadRequest" }
+            example:
+              from: b
+              machiya: m
+              role: false
+              viewer: hanako
+              at: "2026-11-30T12:00:00+09:00"
+              nonce: 3f9c1a7e5b2d4c60
+      responses:
+        "200":
+          description: 見せられた一枚
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Storefront" }
+        "401":
+          description: 断る。本文は理由の一行
+          content:
+            text/plain:
+              schema: { type: string }
+        "405":
+          description: POST でない
+  /-/bazaar/house:
+    post:
+      tags: [署名した読み]
+      operationId: checkHouse
+      summary: 相手にその屋号があるかを確かめる
+      description: 自分の棚の見せ先に `<A>/<屋号>` を書く前に、A にその屋号があるかだけを確かめます。屋号の一覧は出しません。訊かれた側も、訊いた側を控えている必要があります。
+      security:
+        - estate: []
+          signature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HouseRequest" }
+      responses:
+        "200":
+          description: 屋号の有無
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [house, exists]
+                properties:
+                  house: { type: string }
+                  exists: { type: boolean }
+        "401":
+          description: 断る。本文は理由の一行
+components:
+  securitySchemes:
+    estate:
+      type: apiKey
+      in: header
+      name: x-bazaar-estate
+      description: 読む側の地所の `name`。
+    signature:
+      type: apiKey
+      in: header
+      name: x-bazaar-signature
+      description: 要求の本文の生のバイト列への Ed25519 署名を base64。読む側の地所の鍵で署名し、受ける側は控えた公開鍵で確かめる。
+  schemas:
+    Introduction:
+      type: object
+      required: [bazaar, name, url, key]
+      properties:
+        bazaar: { type: integer, const: 1, description: この形の版 }
+        name: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: 地所の名前。相手からはこの名前で呼ばれる(ドメインを移しても切れない) }
+        url: { type: string, format: uri, description: 地所の外から届く URL }
+        key: { type: string, description: 地所の Ed25519 公開鍵(SPKI DER を base64) }
+        spec: { type: string, format: uri, description: この仕様のありか(任意) }
+      additionalProperties: true
+    ReadRequest:
+      type: object
+      required: [from, machiya, at, nonce]
+      properties:
+        from: { type: string, description: 読む側の地所の名前。ヘッダの x-bazaar-estate と同じ }
+        machiya: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: 読む者が住人である、読む側の屋号 }
+        role: { type: boolean, default: false, description: 読む者が、人でなく役(エージェント)か }
+        viewer: { type: string, description: ログのための名前。見せる範囲を決めるのには使わない }
+        at: { type: string, format: date-time, description: 送った時刻。どのタイムゾーンでもよい }
+        nonce: { type: string, minLength: 16, description: 一度だけ使う乱数 }
+      additionalProperties: true
+    HouseRequest:
+      type: object
+      required: [from, machiya, at, nonce]
+      properties:
+        from: { type: string }
+        machiya: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: 確かめたい、相手の屋号 }
+        role: { type: boolean }
+        viewer: { type: string }
+        at: { type: string, format: date-time }
+        nonce: { type: string, minLength: 16 }
+      additionalProperties: true
+    Storefront:
+      type: object
+      required: [houses]
+      properties:
+        houses:
+          type: array
+          items: { $ref: "#/components/schemas/House" }
+      additionalProperties: true
+    House:
+      type: object
+      required: [house, events, handling]
+      properties:
+        house: { type: string, description: 屋号 }
+        title: { type: string, description: 無いときは屋号で読む }
+        events:
+          type: array
+          description: 一枚ごとの書いた記録。書き直すと、同じ chiraura の記録が増える。at がいちばん新しいものが、いまの版
+          items: { $ref: "#/components/schemas/Event" }
+        handling:
+          type: object
+          description: 一枚(chiraura の id)ごとの扱い
+          additionalProperties: { $ref: "#/components/schemas/Handling" }
+      additionalProperties: true
+    Event:
+      type: object
+      required: [kind, id, at]
+      properties:
+        kind: { type: string, description: いまは write。知らない kind は、読むだけの者は飛ばす }
+        id: { type: string }
+        at: { type: string, format: date-time }
+        author: { type: string }
+        chiraura: { type: string, description: 一枚の id }
+        markdown: { type: string, description: frontmatter つきの、一枚の全体 }
+      additionalProperties: true
+    Handling:
+      type: object
+      required: [shown_to, pass_on]
+      properties:
+        shown_to:
+          type: array
+          description: 置いた本人が選んだ見せ先のうち、読む側の地所に当たるものだけ
+          items:
+            type: object
+            properties:
+              estate: { type: string }
+              machiya: { type: string }
+              roles: { type: boolean }
+            additionalProperties: true
+        pass_on:
+          type: boolean
+          const: false
+          description: 見せ先の外へ出さないでほしい、という頼み。読む側は守る
+      additionalProperties: true
