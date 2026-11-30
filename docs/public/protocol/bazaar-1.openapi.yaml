@@ -296,7 +296,7 @@ components:
         kind: { type: string, description: いまは write。知らない kind は、読むだけの者は飛ばす }
         id: { type: string }
         at: { type: string, format: date-time }
-        author: { type: string, description: 任意。無いとき、読む側は書き手を空として、出どころの地所だけを示す }
+        author: { type: string, description: 任意。無いとき、読む側は書き手を空として、出どころの地所だけを示す。書き手の側は、古い読み手(machiya v0.7.26 まで)のために付けることを勧める }
         chiraura: { type: string, description: 一枚の id }
         markdown:
           type: string
