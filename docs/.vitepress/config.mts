@@ -7,7 +7,7 @@ export default defineConfig({
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     nav: [
-      { text: 'bazaar:1', link: '/protocol/bazaar-1' },
+      { text: 'bazaar:1', link: '/protocol/bazaar-1.html', target: '_self' },
       { text: 'Auth Docs', link: 'https://auth.uni.ba/docs' }
     ],
 
