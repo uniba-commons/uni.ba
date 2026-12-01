@@ -157,7 +157,7 @@ paths:
                 parts:
                   - { kind: machiya, version: 0.9.0, docs: "https://machiya-app.netlify.app" }
                   - { kind: gonbe, docs: "https://gonbe.netlify.app" }
-                district: { name: district, version: 0.2.0, docs: "https://district.example" }
+                district: { name: district, version: 0.2.0, docs: "https://bazaar-district.netlify.app" }
         "404":
           description: 名前を出していない地所
   /-/bazaar/storefront:
