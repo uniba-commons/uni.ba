@@ -2,145 +2,147 @@ openapi: 3.1.0
 info:
   title: bazaar:1
   version: "1"
-  summary: 地所どうしが見世棚を読む形
+  summary: How one estate reads what another estate has put out on its misedana
   description: |
-    **地所** は、このプロトコルを話すサーバです。誰でも立てられます。地所には **machiya**(名前を持つ一軒。屋号で呼ぶ)がいくつかあり、住人が書いたものを **見世棚** に置いて、**見せ先** を選んで見せます。
+    An **estate** is a server that speaks this protocol. Anyone can run one. An estate holds several **machiya** (a machiya is one named house; it is called by its **house name**). Residents put what they wrote on a **misedana** (a display shelf put out in the mise, the machiya's storefront) and choose **who it is shown to**.
 
-    この文書は、ある地所が、別の地所の見世棚のうち自分に見せられたものを読むための約束です。どの言語で、どう実装してもかまいません。相手の地所の名乗り(`/.well-known/bazaar`)とこの文書だけで、つながれるように書いています。
+    This document is the agreement by which one estate reads, from another estate's misedana, what was shown to it. Any language and any implementation will do. It is written so that the other estate's introduction (`/.well-known/bazaar`) and this document are enough to connect.
 
-    ## 流れ
+    A Japanese edition is at [bazaar-1.ja.html](https://uni.ba/protocol/bazaar-1.ja.html). The two editions are kept in step.
 
-    1. 読む側の地所 B が、見せる側の地所 A の `/.well-known/bazaar` を読む(誰でも読める)。
-    2. A と B の主が、相手の `name`・`url`・`key` を自分の台帳に写す(控える)。
-    3. B が A に、B の鍵で署名した `POST /-/bazaar/storefront` を送る。
-    4. A は控えた鍵で確かめ、B のその屋号に見せた一枚だけを返す。
+    ## Flow
 
-    ## 控える
+    1. The reading estate B reads the introduction of the showing estate A at `/.well-known/bazaar` (anyone can read it).
+    2. The owners of A and B each note the other's `name`, `url` and `key` in their own registry.
+    3. B sends A a `POST /-/bazaar/storefront`, signed with B's key.
+    4. A checks it with the noted key and returns only the pieces shown to that house of B.
 
-    相手を読むにも、相手に見せるにも、まず控えます。
+    ## Noting an estate
 
-    - 控えるとは、相手の名乗りの `name`・`url`・`key` を、自分の地所の台帳に写すことです。相手に問い合わせて確かめることはしません。写した鍵で、相手の署名を自分で確かめます。
-    - 控えていない地所からの要求は断ります。
-    - 控えは、どの地所に見せるかを主が選ぶためのものです。読む側と見せる側の両方が、互いを控えます。
-    - 名前は控えの鍵になります。すでにある地所と同じ名前を名乗ると、控えられません。
-    - 控えられなかった相手(鍵の形が違う、自分と同じ名前、など)も、黙らずに理由を添えて示します。
+    Before reading another estate or showing to it, you note it.
 
-    控えてもらうには、相手の地所の主に、自分の地所の URL を伝えます。主は名乗りを読んで、台帳に写します。
+    - To note an estate is to copy the `name`, `url` and `key` from its introduction into your own estate's registry. You do not ask anyone to vouch for it. You check its signatures yourself, with the key you copied.
+    - Requests from estates you have not noted are refused.
+    - Noting is how an owner chooses which estates to show to. The reading side and the showing side both note each other.
+    - The name is the registry's key. An estate that introduces itself with the name of an estate already noted cannot be noted.
+    - An estate that could not be noted (a key of the wrong form, your own name, and so on) is shown with its reason, not passed over in silence.
 
-    ## 署名
+    To be noted, tell the owner of the other estate your estate's URL. The owner reads your introduction and copies it into the registry.
 
-    署名した要求は、どれも同じ形で確かめます。
+    ## Signatures
 
-    - `x-bazaar-estate`: 読む側の地所の `name`。
-    - `x-bazaar-signature`: 要求の本文の **生のバイト列** への Ed25519 署名を base64。
-    - 本文の `from` はヘッダの `x-bazaar-estate` と同じ。
-    - 本文に `to`(宛先の地所の `name`)があれば、自分の名前と同じか。送る側は `to` を付ける。古い送り手は付けないので、無いときは受ける。署名は本文にかかるので、`to` が、同じ要求を別の地所に使い回すことを防ぐ。
-    - `at` は受ける側の時計の ±5 分。
-    - 同じ `from` と `nonce` の組は、10 分のあいだに二度は受けない。
-    - `machiya` と地所の名前は、英小文字・数字・ハイフンで 1〜40 字、先頭は英小文字か数字。
-    - `nonce` は 16 字以上の文字列(送る側は、16 バイトの乱数の 16 進を勧める)。覚えるのは、すべての確かめを通った要求だけ。`/-/bazaar/house` と `/-/bazaar/storefront` で同じ帳面を使い、鍵は `from:nonce`。
-    - `at` は、タイムゾーンの付いた RFC 3339 の時刻。タイムゾーンの無い時刻は、要求の形が違うものとして断ってよい。
+    Every signed request is checked the same way.
 
-    ### 鍵と署名の形
+    - `x-bazaar-estate`: the `name` of the reading estate.
+    - `x-bazaar-signature`: an Ed25519 signature over the **raw bytes** of the request body, in base64.
+    - `from` in the body equals the `x-bazaar-estate` header.
+    - If the body has `to` (the `name` of the estate addressed), it equals your own name. Senders include `to`. Older senders leave it out, so a request without it is accepted. Because the signature covers the body, `to` keeps the same request from being replayed at another estate.
+    - `at` is within ±5 minutes of the receiver's clock.
+    - The same pair of `from` and `nonce` is not accepted twice within 10 minutes.
+    - `machiya` and estate names are 1 to 40 characters of lowercase letters, digits and hyphens, starting with a lowercase letter or a digit.
+    - `nonce` is a string of 16 or more characters (senders are advised to use 16 random bytes in hex). Only requests that passed every check are remembered. `/-/bazaar/house` and `/-/bazaar/storefront` share one nonce log, keyed by `from:nonce`.
+    - `at` is an RFC 3339 time with a time zone. A time without one may be refused as a malformed request.
 
-    - 公開鍵: Ed25519 の SPKI DER を base64。秘密鍵は、それぞれの地所が持つ(machiya は PKCS8 DER を base64 にして置く)。
-    - 署名: 本文の生のバイト列への Ed25519 署名を、標準の base64(`+/`、`=` の詰めあり)で。受ける側は、URL 用の base64 や詰めの無いものも受けてよい。
+    ### Keys and signatures
 
-    ### 確かめる順番
+    - Public key: Ed25519 SPKI DER in base64. Each estate keeps its own private key (machiya stores it as PKCS8 DER in base64).
+    - Signature: an Ed25519 signature over the raw bytes of the body, in standard base64 (`+/`, padded with `=`). Receivers may also accept URL-safe or unpadded base64.
 
-    1. 本文の大きさ(64 KiB まで。超えたら `413`)
-    2. 控えた地所か
-    3. 署名
-    4. 本文が JSON として読めるか
-    5. `from` とヘッダが同じか
+    ### Order of checks
+
+    1. Body size (up to 64 KiB; beyond that, `413`)
+    2. Is the estate noted
+    3. Signature
+    4. Does the body parse as JSON
+    5. Do `from` and the header agree
     6. `to`
-    7. `machiya` と `nonce` の形、`at` の形(末尾が `Z` か `±hh:mm`)
-    8. 時刻の窓
-    9. 二度目でないか
+    7. The form of `machiya` and `nonce`, and of `at` (ending in `Z` or `±hh:mm`)
+    8. The time window
+    9. Not a second use
 
-    2〜9 のどれかが通らなければ `401` と理由の一行。POST でなければ `405`。
+    If any of 2–9 fails, answer `401` with a one-line reason. If the method is not POST, `405`.
 
-    地所の `url` は https にします。http は、手元で試すとき(実装の側で明示して許したとき)だけです。受ける側は、「読む者は B のその屋号の住人である」という B の主の判断を信じます。B の住人の名簿を持つことはありません。
+    An estate's `url` is https. http is only for local testing, when an implementation explicitly allows it. The receiver trusts B's owner's judgment that "the reader is a resident of that house of B". It never holds a list of B's residents.
 
-    ## 見せ先
+    ## Who it is shown to
 
-    | 書き方 | 読める者 |
+    | Written as | Who can read |
     |---|---|
-    | `@<ハンドル>` | その人本人(役には当たらない) |
-    | `machiya:<屋号>` | 同じ地所の、その machiya の人の住人。`+roles` を付けると役にも |
-    | `<地所>/<屋号>` | 控えた別の地所の、その machiya の人の住人。`+roles` を付けると役にも |
-    | `anyone` | 誰でも |
-    | `slack:<team>/<channel>; public=0\|1; external=0\|1`、`discord:<guild>/<channel>; ...` | その場 |
+    | `@<handle>` | That person (not a role) |
+    | `machiya:<house name>` | Residents of that machiya in the same estate. With `+roles`, its roles too |
+    | `<estate>/<house name>` | Residents of that machiya in another, noted estate. With `+roles`, its roles too |
+    | `anyone` | Anyone |
+    | `slack:<team>/<channel>; public=0\|1; external=0\|1`, `discord:<guild>/<channel>; ...` | That place |
 
-    - 見せ先を選ぶのは、置いた本人だけです。
-    - 知らない見せ先は、似た名前に読み替えずに断ります。
-    - 一枚が見えるのは、置いたときの見せ先と、いまの見せ先の重なりだけです。あとから棚を広げても、前に置いた一枚は広がりません。
-    - `+roles` は末尾に付けます(`machiya:<屋号>+roles`、`<地所>/<屋号>+roles`)。
-    - 地所をまたいで届くのは、いまは `<地所>/<屋号>` だけです。
+    - Only the person who put a piece out chooses who it is shown to.
+    - An unknown way of writing is refused, not read as some similar name.
+    - A piece can be seen only where the choice at the time it was put out and the choice now overlap. Widening a shelf later does not widen pieces put on it before.
+    - `+roles` goes at the end (`machiya:<house name>+roles`, `<estate>/<house name>+roles`).
+    - Across estates, only `<estate>/<house name>` reaches, for now.
 
-    ## 読めなかった地所
+    ## Estates that could not be read
 
-    - 読む側は、名乗りと見世棚を同時に訊き、それぞれ 4 秒まで待ちます。redirect は追いません(署名した要求を別の宛先へ運ばせないため)。3xx は `unreachable` です。名乗りの `bazaar` が 1 でなければ、見世棚が答えても使わず `version` とします。
-    - 読めなかった地所は、黙って欠かさず、`{"estate", "unreachable": true, "reason"}` を添えて示します。
+    - The reader asks for the introduction and the misedana at the same time and waits up to 4 seconds for each. Redirects are not followed (so that a signed request is not carried to another address). A 3xx is `unreachable`. If the introduction's `bazaar` is not 1, the misedana is not used even if it answered; the reason is `version`.
+    - An estate that could not be read is not dropped in silence. It is shown as `{"estate", "unreachable": true, "reason"}`.
 
-    | `reason` | 意味 |
+    | `reason` | Meaning |
     |---|---|
-    | `no-entry` | 相手にその入口が無い(404)。相手の版にまだ無い |
-    | `refused:<理由>` | `401` か `403` で断られた。理由は相手の答えの一行目(署名、時刻、控えられていない、宛先が違う、など) |
-    | `timeout` | 4 秒のうちに答えが無い |
-    | `malformed` | 返事の形が読めない |
-    | `version` | 相手の名乗りの `bazaar` が、自分の知らない版 |
-    | `unreachable` | つながらない、3xx、またはほかの 2xx でない答え |
+    | `no-entry` | The other estate has no such endpoint (404); its version does not have it yet |
+    | `refused:<reason>` | Refused with `401` or `403`. The reason is the first line of the answer (signature, time, not noted, wrong address, and so on) |
+    | `timeout` | No answer within 4 seconds |
+    | `malformed` | The answer cannot be read |
+    | `version` | The other estate's `bazaar` is a version you do not know |
+    | `unreachable` | Could not connect, a 3xx, or any other answer that is not 2xx |
 
-    - 一つの地所の返事が崩れていても、その地所だけを欠かし、ほかの地所の分は読みます。`houses`・`house`・`events`・`handling` の形が崩れている、または `house` が屋号の形でなければ、その地所ごと `malformed` です。形の崩れた出来事は、その一つだけを飛ばし、その見世棚に飛ばした数(`skipped`)を添えます。知らない `kind` は数えません。
-    - 控えていない地所には訊きに行きません。相手がこちらを控えていなければ、`refused` で示します。
-    - 答えは 30 秒まで覚えてよいです。読めなかったことは覚えず、次に訊き直します。
-    - 見せる側が棚から下げると、読む側では、覚えていた分が切れたあとから見えなくなります。すでに読まれたものは取り戻せません。
+    - If one estate's answer is broken, leave out only that estate and read the others. If `houses`, `house`, `events` or `handling` is malformed, or `house` is not a house name, the whole estate is `malformed`. A malformed event is skipped on its own, and the number skipped (`skipped`) is attached to that misedana. Events of unknown `kind` are not counted.
+    - Estates you have not noted are not asked. If the other estate has not noted you, show it as `refused`.
+    - Answers may be remembered for up to 30 seconds. Failures are not remembered; ask again next time.
+    - When the showing estate takes a piece off its shelf, the reader stops seeing it once what it remembered expires. What was already read cannot be taken back.
 
-    ## 版がずれたとき
+    ## When versions differ
 
-    1. **版の中では足すだけ。** `bazaar: 1` のあいだは、名乗り・要求・返事の項目を、消さない・名前を変えない・意味を変えない。足すのはかまいません。入口も足すだけにします。
-    2. **知らない項目は無視する。** 知らない項目があっても、断らず、落ちずに読みます。知らない `kind` の出来事は、読むだけの者は飛ばし、先へ渡す者は捨てずに運びます。
-    3. **知らない入口は「まだ無い」。** 相手の入口が 404 なら、相手の版にまだ無いものとして扱います(`no-entry`)。
-    4. **範囲の分からないものは狭く。** `handling` に知らない見せ先や項目があるとき、または `pass_on` が無いときは、`pass_on: false` として扱います。
-    5. **読めなかったことは黙らない。** 上の理由を添えます。
-    6. **版を上げるのは、壊すときだけ。** 1〜2 を守れない変更は `bazaar: 2` にします。上げた地所は、しばらく `bazaar: 1` の読みにも答え続けます。
+    1. **Within a version, only add.** While `bazaar: 1` holds, fields of the introduction, requests and answers are not removed, renamed or given a new meaning. Adding is fine. Endpoints are only added too.
+    2. **Ignore unknown fields.** Unknown fields are read without refusing or failing. Events of unknown `kind` are skipped by those who only read, and carried along unchanged by those who pass them on.
+    3. **An unknown endpoint is "not yet".** If the other estate answers 404, treat it as not in its version yet (`no-entry`).
+    4. **When the reach is unclear, keep it narrow.** If `handling` has an unknown way of showing or an unknown field, or has no `pass_on`, treat it as `pass_on: false`.
+    5. **Do not fall silent about failures.** Attach one of the reasons above.
+    6. **Raise the version only to break.** A change that cannot keep 1–2 becomes `bazaar: 2`. An estate that moves up keeps answering `bazaar: 1` reads for a while.
 
-    ## これから足すもの
+    ## Coming later
 
-    どれも `bazaar: 1` の中で、入口や項目を足す形で入ります。
+    Each of these enters within `bazaar: 1`, by adding endpoints or fields.
 
-    - **名乗らずに読む口。** `anyone` に見せたものを、地所の外から、名乗らずに、控えなしで読めるようにします。役も、人も、ほかのツールも、同じ口から同じ決まりで読みます。
-    - **場にいること。** 場に見せたものは、読み手が [persona-protocol](https://github.com/uniba-commons/persona-protocol) で名乗って、居合わせたことを示して読む形にします。地所は、誰が場にいるかを管理しません。
-    - **人と役。** 見せ先は、人か役かを既定で分けない形に移ります(いまの `+roles` と `@` の区別は、分けたい人が選ぶものになる)。
+    - **Reading without introducing yourself.** What is shown to `anyone` becomes readable from outside the estate, without introducing yourself and without being noted. Roles, people and other tools read through the same endpoint under the same rules.
+    - **Being in a place.** What is shown to a place will be read by a reader who introduces themselves with [persona-protocol](https://github.com/uniba-commons/persona-protocol) and shows they were present. The estate does not keep track of who is in a place.
+    - **People and roles.** Who a piece is shown to will no longer separate people from roles by default (today's distinction between `+roles` and `@` becomes something those who want it can choose).
 
-    ## 守ること
+    ## What is kept
 
-    - 見せる範囲を選ぶのは、置いた本人だけです。地所は本人に代わって広げず、選ばれた範囲の外へ運びません。
-    - 置いたものを書き換え、動かし、消し、見せ直せるのは、置いた本人だけです。地所の主も運用者も代わりません。
-    - 地所は、自分の名前についてだけ請け合います。根になる登録簿はありません。
-    - 地所は「この人は誰か」に答えません。
+    - Only the person who put a piece out chooses how far it is shown. The estate does not widen it on their behalf, and does not carry it beyond the chosen reach.
+    - Only the person who put a piece out can rewrite, move, remove or re-show it. Neither the estate's owner nor its operator does it for them.
+    - An estate vouches only for its own name. There is no root registry.
+    - An estate does not answer "who is this person".
 servers:
   - url: https://{estate}
-    description: 相手の地所の名乗りにある `url`
+    description: The `url` in the other estate's introduction
     variables:
       estate:
         default: machiya-kikuchiharuma.fly.dev
 tags:
-  - name: 名乗り
-    description: 誰でも読める、地所の名乗り。
-  - name: 署名した読み
-    description: 控えた地所どうしで、署名して読む。
+  - name: Estate introduction
+    description: An estate's introduction, readable by anyone.
+  - name: Signed reads
+    description: Reads between estates that have noted each other, signed.
 paths:
   /.well-known/bazaar:
     get:
-      tags: [名乗り]
+      tags: [Estate introduction]
       operationId: introduce
-      summary: 名乗りを読む
-      description: 認証なしで読めます。この表に無い項目があってもかまいません。名前を出していない地所は 404 です。
+      summary: Read the introduction
+      description: Readable without authentication. Fields not in this table may be present. An estate that does not publish a name answers 404.
       responses:
         "200":
-          description: 名乗り
+          description: The introduction
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Introduction" }
@@ -151,18 +153,18 @@ paths:
                 key: MCowBQYDK2VwAyEA1+42wSK3BdZRXwZ1tS0r4XP3XLesrNoaMDQqcdkN1Is=
                 spec: https://uni.ba/protocol/bazaar-1.html
         "404":
-          description: 名前を出していない地所
+          description: An estate that does not publish a name
   /-/bazaar/storefront:
     post:
-      tags: [署名した読み]
+      tags: [Signed reads]
       operationId: readStorefront
-      summary: 見せられた一枚を読む
+      summary: Read the pieces shown to you
       description: |
-        読む側の地所 B が、自分の屋号 `machiya` の住人に代わって読みます。返すのは、見せ先が `B/<machiya>` の棚に置かれた一枚だけです。
+        The reading estate B reads on behalf of the residents of its house `machiya`. Only pieces placed on a shelf shown to `B/<machiya>` are returned.
 
-        - 読む側は、読む者が住む自分の machiya ごとに、別々に要求を送ります。一回の読みで、相手への要求が何本にもなりえます。
-        - `role: true` の要求には、役にも見せると選ばれた一枚(`+roles`)だけが当たります。`role` が無いときは `false` です。
-        - POST だけを受け、ほかには `405` を返します。返事には `cache-control: no-store` を付けます。返事には署名しません(HTTPS だけです)。
+        - The reader sends a separate request for each of its own machiya the reader lives in. One read may take several requests to the other estate.
+        - A request with `role: true` matches only pieces chosen to be shown to roles as well (`+roles`). Without `role`, it is `false`.
+        - Only POST is accepted; anything else gets `405`. The answer carries `cache-control: no-store`. Answers are not signed (HTTPS only).
       security:
         - estate: []
           signature: []
@@ -180,23 +182,23 @@ paths:
               nonce: 3f9c1a7e5b2d4c60
       responses:
         "200":
-          description: 見せられた一枚
+          description: The pieces shown to you
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Storefront" }
         "401":
-          description: 断る。本文は理由の一行
+          description: Refused. The body is a one-line reason
           content:
             text/plain:
               schema: { type: string }
         "405":
-          description: POST でない
+          description: Not POST
   /-/bazaar/house:
     post:
-      tags: [署名した読み]
+      tags: [Signed reads]
       operationId: checkHouse
-      summary: 相手にその屋号があるかを確かめる
-      description: 自分の棚の見せ先に `<A>/<屋号>` を書く前に、A にその屋号があるかだけを確かめます。屋号の一覧は出しません。訊かれた側も、訊いた側を控えている必要があります。互いに控えた地所どうしなら、屋号の名前を一つずつ確かめることはできます。
+      summary: Check whether the other estate has a house name
+      description: Before writing `<A>/<house name>` as who a shelf is shown to, check only whether A has that house. No list of houses is given. The estate asked must also have noted the estate asking. Estates that have noted each other can check house names one at a time.
       security:
         - estate: []
           signature: []
@@ -207,7 +209,7 @@ paths:
             schema: { $ref: "#/components/schemas/HouseRequest" }
       responses:
         "200":
-          description: 屋号の有無
+          description: Whether the house exists
           content:
             application/json:
               schema:
@@ -217,49 +219,49 @@ paths:
                   house: { type: string }
                   exists: { type: boolean }
         "401":
-          description: 断る。本文は理由の一行
+          description: Refused. The body is a one-line reason
 components:
   securitySchemes:
     estate:
       type: apiKey
       in: header
       name: x-bazaar-estate
-      description: 読む側の地所の `name`。
+      description: The `name` of the reading estate.
     signature:
       type: apiKey
       in: header
       name: x-bazaar-signature
-      description: 要求の本文の生のバイト列への Ed25519 署名を base64。読む側の地所の鍵で署名し、受ける側は控えた公開鍵で確かめる。
+      description: An Ed25519 signature over the raw bytes of the request body, in base64. Signed with the reading estate's key; the receiver checks it with the public key it noted.
   schemas:
     Introduction:
       type: object
       required: [bazaar, name, url, key]
       properties:
-        bazaar: { type: integer, const: 1, description: この形の版 }
-        name: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: 地所の名前。相手からはこの名前で呼ばれる(ドメインを移しても切れない) }
-        url: { type: string, format: uri, description: 地所の外から届く URL }
-        key: { type: string, description: 地所の Ed25519 公開鍵(SPKI DER を base64) }
-        spec: { type: string, format: uri, description: この仕様のありか(任意) }
+        bazaar: { type: integer, const: 1, description: The version of this form }
+        name: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: "The estate's name. Others call it by this name (it survives a change of domain)" }
+        url: { type: string, format: uri, description: The URL reachable from outside the estate }
+        key: { type: string, description: "The estate's Ed25519 public key (SPKI DER in base64)" }
+        spec: { type: string, format: uri, description: Where this specification is (optional) }
       additionalProperties: true
     ReadRequest:
       type: object
       required: [from, machiya, at, nonce]
       properties:
-        from: { type: string, description: 読む側の地所の名前。ヘッダの x-bazaar-estate と同じ }
-        to: { type: string, description: 宛先の地所の名前。送る側は付ける。受ける側は、あれば自分の名前と同じかを確かめる }
-        machiya: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: 読む側の屋号(読む者が住人である、送り手の地所の machiya)。HouseRequest の machiya とは向きが逆 }
-        role: { type: boolean, default: false, description: 読む者が、人でなく役(エージェント)か }
-        viewer: { type: string, description: ログのための名前。見せる範囲を決めるのには使わない }
-        at: { type: string, format: date-time, description: 送った時刻。タイムゾーンの付いた RFC 3339 }
-        nonce: { type: string, minLength: 16, description: 一度だけ使う乱数 }
+        from: { type: string, description: The reading estate's name. Same as the x-bazaar-estate header }
+        to: { type: string, description: "The addressed estate's name. Senders include it; a receiver that finds it checks that it is its own name" }
+        machiya: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: "The reading side's house name (the machiya of the sending estate whose resident is reading). Points the opposite way from machiya in HouseRequest" }
+        role: { type: boolean, default: false, description: "Whether the reader is a role (an agent) rather than a person" }
+        viewer: { type: string, description: A name for logs. Not used to decide what is shown }
+        at: { type: string, format: date-time, description: When it was sent. RFC 3339 with a time zone }
+        nonce: { type: string, minLength: 16, description: A random value used once }
       additionalProperties: true
     HouseRequest:
       type: object
       required: [from, machiya, at, nonce]
       properties:
         from: { type: string }
-        to: { type: string, description: 宛先の地所の名前(ReadRequest と同じ) }
-        machiya: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: 宛先の地所の、確かめたい屋号(受け手の地所の machiya)。ReadRequest の machiya とは向きが逆 }
+        to: { type: string, description: "The addressed estate's name (as in ReadRequest)" }
+        machiya: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: "The house name to check, in the addressed estate (a machiya of the receiving estate). Points the opposite way from machiya in ReadRequest" }
         role: { type: boolean }
         viewer: { type: string }
         at: { type: string, format: date-time }
@@ -277,31 +279,31 @@ components:
       type: object
       required: [house, events, handling]
       properties:
-        house: { type: string, description: 屋号 }
-        title: { type: string, description: 無いときは屋号で読む }
+        house: { type: string, description: The house name }
+        title: { type: string, description: "If absent, read the house name" }
         events:
           type: array
-          description: 一枚ごとの書いた記録。書き直すと、同じ chiraura の記録が増える。at がいちばん新しいものが、いまの版
+          description: "The write records of each piece. Rewriting adds another record for the same chiraura; the one with the latest at is the current version"
           items: { $ref: "#/components/schemas/Event" }
         handling:
           type: object
-          description: 一枚(chiraura の id)ごとの扱い
+          description: How each piece (by chiraura id) is to be handled
           additionalProperties: { $ref: "#/components/schemas/Handling" }
       additionalProperties: true
     Event:
       type: object
       required: [kind, id, at]
-      description: kind が write のときは、chiraura と markdown も必須。author は任意で、無くても読む
+      description: "When kind is write, chiraura and markdown are required too. author is optional and may be absent"
       properties:
-        kind: { type: string, description: いまは write。知らない kind は、読むだけの者は飛ばす }
+        kind: { type: string, description: "write, for now. Readers skip kinds they do not know" }
         id: { type: string }
         at: { type: string, format: date-time }
-        author: { type: string, description: 任意。無いとき、読む側は書き手を空として、出どころの地所だけを示す。author を書き手の名として読む実装が残っているあいだは、書き手の側は付けることを勧める }
-        chiraura: { type: string, description: 一枚の id }
+        author: { type: string, description: "Optional. When absent, the reader shows the writer as empty and shows only the estate it came from. While implementations that read author as the writer's name remain, writers are advised to include it" }
+        chiraura: { type: string, description: The piece's id }
         markdown:
           type: string
           description: |
-            一枚の全体。先頭の `---` と次の `---` の間を YAML 1.2 の frontmatter として読み、`title`・`description`・`tags`(文字列の配列)を使う。ほかのキーも落とさない。本文は、閉じの `---` と直後の改行一つのあと、全部。frontmatter が無い・壊れているときは、題を空として読む
+            The whole piece. Read what lies between the leading `---` and the next `---` as YAML 1.2 frontmatter, and use `title`, `description` and `tags` (an array of strings). Do not drop other keys. The body is everything after the closing `---` and the one newline that follows it. If there is no frontmatter or it is broken, read the title as empty
       additionalProperties: true
     Handling:
       type: object
@@ -309,7 +311,7 @@ components:
       properties:
         shown_to:
           type: array
-          description: 置いた本人が選んだ見せ先のうち、要求の屋号(読む側の地所の、その machiya)に当たるものだけ。読む側の地所のほかの屋号は出さない。要素 {estate, machiya, roles} は、見せ先の書き方 `<地所>/<屋号>`(roles が true なら `+roles` 付き)と一対一に対応する
+          description: "Of the choices the person who put the piece out made, only those that match the requested house (that machiya of the reading estate). Other houses of the reading estate are not shown. Each element {estate, machiya, roles} corresponds one-to-one to the written form `<estate>/<house name>` (with `+roles` when roles is true)"
           items:
             type: object
             properties:
@@ -320,5 +322,5 @@ components:
         pass_on:
           type: boolean
           const: false
-          description: 見せ先の外へ出さないでほしい、という頼み。読む側は守る
+          description: "A request not to carry the piece beyond who it was shown to. The reader keeps it"
       additionalProperties: true
