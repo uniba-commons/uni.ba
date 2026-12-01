@@ -2,6 +2,7 @@
 <html lang="ja">
   <head>
     <title>bazaar:1 — 地所どうしが見世棚を読む形</title>
+    <link rel="alternate" type="application/yaml" href="/protocol/bazaar-1.openapi.yaml" />
     <meta charset="utf-8" />
     <meta
       name="viewport"
@@ -63,11 +64,18 @@
     </style>
   </head>
   <body>
+    <div id="static">
+      <h1>bazaar:1 — 地所どうしが見世棚を読む形</h1>
+      <p>この仕様の本文は OpenAPI の文書です: <a href="/protocol/bazaar-1.openapi.yaml">/protocol/bazaar-1.openapi.yaml</a></p>
+    </div>
     <div id="app"></div>
     <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
     <script type="text/javascript">
-      Scalar.createApiReference('#app', {
-        "url": "/protocol/bazaar-1.openapi.yaml"})
+      if (window.Scalar) {
+        document.getElementById('static').remove()
+        Scalar.createApiReference('#app', {
+          "url": "/protocol/bazaar-1.openapi.yaml"})
+      }
     </script>
   </body>
 </html>
