@@ -309,7 +309,7 @@ components:
       properties:
         shown_to:
           type: array
-          description: 置いた本人が選んだ見せ先のうち、要求の屋号(読む側の地所の、その machiya)に当たるものだけ。読む側の地所のほかの屋号は出さない
+          description: 置いた本人が選んだ見せ先のうち、要求の屋号(読む側の地所の、その machiya)に当たるものだけ。読む側の地所のほかの屋号は出さない。要素 {estate, machiya, roles} は、見せ先の書き方 `<地所>/<屋号>`(roles が true なら `+roles` 付き)と一対一に対応する
           items:
             type: object
             properties:
