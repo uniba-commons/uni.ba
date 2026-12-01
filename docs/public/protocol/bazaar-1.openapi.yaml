@@ -247,7 +247,7 @@ components:
       properties:
         from: { type: string, description: 読む側の地所の名前。ヘッダの x-bazaar-estate と同じ }
         to: { type: string, description: 宛先の地所の名前。送る側は付ける。受ける側は、あれば自分の名前と同じかを確かめる }
-        machiya: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: 読む者が住人である、読む側の屋号 }
+        machiya: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: 読む側の屋号(読む者が住人である、送り手の地所の machiya)。HouseRequest の machiya とは向きが逆 }
         role: { type: boolean, default: false, description: 読む者が、人でなく役(エージェント)か }
         viewer: { type: string, description: ログのための名前。見せる範囲を決めるのには使わない }
         at: { type: string, format: date-time, description: 送った時刻。タイムゾーンの付いた RFC 3339 }
@@ -259,7 +259,7 @@ components:
       properties:
         from: { type: string }
         to: { type: string, description: 宛先の地所の名前(ReadRequest と同じ) }
-        machiya: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: 確かめたい、相手の屋号 }
+        machiya: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: 宛先の地所の、確かめたい屋号(受け手の地所の machiya)。ReadRequest の machiya とは向きが逆 }
         role: { type: boolean }
         viewer: { type: string }
         at: { type: string, format: date-time }
@@ -296,7 +296,7 @@ components:
         kind: { type: string, description: いまは write。知らない kind は、読むだけの者は飛ばす }
         id: { type: string }
         at: { type: string, format: date-time }
-        author: { type: string, description: 任意。無いとき、読む側は書き手を空として、出どころの地所だけを示す。書き手の側は、古い読み手(machiya v0.7.26 まで)のために付けることを勧める }
+        author: { type: string, description: 任意。無いとき、読む側は書き手を空として、出どころの地所だけを示す。author を書き手の名として読む実装が残っているあいだは、書き手の側は付けることを勧める }
         chiraura: { type: string, description: 一枚の id }
         markdown:
           type: string
@@ -309,7 +309,7 @@ components:
       properties:
         shown_to:
           type: array
-          description: 置いた本人が選んだ見せ先のうち、要求の屋号(読む側の地所の、その machiya)に当たるものだけ。読む側の地所のほかの屋号は出さない
+          description: 置いた本人が選んだ見せ先のうち、要求の屋号(読む側の地所の、その machiya)に当たるものだけ。読む側の地所のほかの屋号は出さない。要素 {estate, machiya, roles} は、見せ先の書き方 `<地所>/<屋号>`(roles が true なら `+roles` 付き)と一対一に対応する
           items:
             type: object
             properties:
