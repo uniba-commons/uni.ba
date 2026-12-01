@@ -139,7 +139,7 @@ paths:
       tags: [Estate introduction]
       operationId: introduce
       summary: Read the introduction
-      description: Readable without authentication. Fields not in this table may be present. An estate that does not publish a name answers 404.
+      description: "Readable without authentication. Fields not in this table may be present. An estate that does not publish a name answers 404. Besides what an estate needs to connect, the introduction tells a person who arrives what they can do here (join, anyone) and what stands on the estate (parts), and points someone who wants an estate of their own to the kit it was stood up with (district)."
       responses:
         "200":
           description: The introduction
@@ -152,6 +152,12 @@ paths:
                 url: https://machiya-kikuchiharuma.fly.dev
                 key: MCowBQYDK2VwAyEA1+42wSK3BdZRXwZ1tS0r4XP3XLesrNoaMDQqcdkN1Is=
                 spec: https://uni.ba/protocol/bazaar-1.html
+                join: https://machiya-kikuchiharuma.fly.dev/-/join
+                anyone: https://machiya-kikuchiharuma.fly.dev/-/anyone/mcp
+                parts:
+                  - { kind: machiya, version: 0.9.0, docs: "https://machiya-app.netlify.app" }
+                  - { kind: gonbe, docs: "https://gonbe.netlify.app" }
+                district: { name: district, version: 0.2.0, docs: "https://district.example" }
         "404":
           description: An estate that does not publish a name
   /-/bazaar/storefront:
@@ -242,6 +248,26 @@ components:
         url: { type: string, format: uri, description: The URL reachable from outside the estate }
         key: { type: string, description: "The estate's Ed25519 public key (SPKI DER in base64)" }
         spec: { type: string, format: uri, description: Where this specification is (optional) }
+        join: { type: string, format: uri, description: "Where a person introduces themselves and learns how to come in (optional)" }
+        anyone: { type: string, format: uri, description: "Where what is shown to anyone is read without introducing yourself (optional)" }
+        parts:
+          type: array
+          description: "What stands on this estate (optional). Each part says what it is and where its documentation is. Nothing secret goes here: the introduction is public."
+          items:
+            type: object
+            required: [kind, docs]
+            properties:
+              kind: { type: string, pattern: "^[a-z0-9-]+$", description: "What the part is, such as machiya, gonbe or persona" }
+              version: { type: string, maxLength: 64, description: The part's version (optional) }
+              docs: { type: string, format: uri, description: "Where the part's documentation is (https)" }
+        district:
+          type: object
+          description: "The kit this estate was stood up with (optional). Someone who wants to stand up an estate of their own starts here."
+          required: [docs]
+          properties:
+            name: { type: string, description: "The kit's name" }
+            version: { type: string, maxLength: 64, description: "The kit's version (optional)" }
+            docs: { type: string, format: uri, description: "Where the kit's documentation is (https)" }
       additionalProperties: true
     ReadRequest:
       type: object

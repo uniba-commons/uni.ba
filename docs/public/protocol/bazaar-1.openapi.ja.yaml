@@ -139,7 +139,7 @@ paths:
       tags: [名乗り]
       operationId: introduce
       summary: 名乗りを読む
-      description: 認証なしで読めます。この表に無い項目があってもかまいません。名前を出していない地所は 404 です。
+      description: 認証なしで読めます。この表に無い項目があってもかまいません。名前を出していない地所は 404 です。紹介は、地所どうしがつながるのに要るもののほか、来た人に、ここで何ができるか(join、anyone)と、この地所に何が建っているか(parts)を伝え、自分の地所を立てたい人には、この地所を立てた型(district)を指します。
       responses:
         "200":
           description: 名乗り
@@ -152,6 +152,12 @@ paths:
                 url: https://machiya-kikuchiharuma.fly.dev
                 key: MCowBQYDK2VwAyEA1+42wSK3BdZRXwZ1tS0r4XP3XLesrNoaMDQqcdkN1Is=
                 spec: https://uni.ba/protocol/bazaar-1.html
+                join: https://machiya-kikuchiharuma.fly.dev/-/join
+                anyone: https://machiya-kikuchiharuma.fly.dev/-/anyone/mcp
+                parts:
+                  - { kind: machiya, version: 0.9.0, docs: "https://machiya-app.netlify.app" }
+                  - { kind: gonbe, docs: "https://gonbe.netlify.app" }
+                district: { name: district, version: 0.2.0, docs: "https://district.example" }
         "404":
           description: 名前を出していない地所
   /-/bazaar/storefront:
@@ -242,6 +248,26 @@ components:
         url: { type: string, format: uri, description: 地所の外から届く URL }
         key: { type: string, description: 地所の Ed25519 公開鍵(SPKI DER を base64) }
         spec: { type: string, format: uri, description: この仕様のありか(任意) }
+        join: { type: string, format: uri, description: 人が名乗り、入り方を知る所(任意) }
+        anyone: { type: string, format: uri, description: 名乗らずに、誰でもに見せた品を読む所(任意) }
+        parts:
+          type: array
+          description: この地所に建っているもの(任意)。それぞれ、何であるかとドキュメントのありかを言う。紹介は公開なので、秘密は入れない。
+          items:
+            type: object
+            required: [kind, docs]
+            properties:
+              kind: { type: string, pattern: "^[a-z0-9-]+$", description: 何であるか(machiya、gonbe、persona など) }
+              version: { type: string, maxLength: 64, description: その版(任意) }
+              docs: { type: string, format: uri, description: ドキュメントのありか(https) }
+        district:
+          type: object
+          description: この地所を立てた型(任意)。自分の地所を立てたい人は、ここから始める。
+          required: [docs]
+          properties:
+            name: { type: string, description: 型の名前 }
+            version: { type: string, maxLength: 64, description: 型の版(任意) }
+            docs: { type: string, format: uri, description: 型のドキュメントのありか(https) }
       additionalProperties: true
     ReadRequest:
       type: object
