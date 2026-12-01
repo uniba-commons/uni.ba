@@ -2,6 +2,8 @@
 <html lang="ja">
   <head>
     <title>bazaar:1 — 地所どうしが見世棚を読む形</title>
+    <link rel="alternate" type="application/yaml" href="/protocol/bazaar-1.openapi.yaml" />
+    <link rel="alternate" hreflang="en" href="/protocol/bazaar-1.en.html" />
     <meta charset="utf-8" />
     <meta
       name="viewport"
@@ -60,14 +62,35 @@
         --scalar-sidebar-search-color: var(--scalar-color-3);
       }
       
+      .lang-switch {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 1000;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font: 13px/1.4 system-ui, sans-serif;
+        background: #1e1e20;
+        color: rgba(255, 255, 245, .6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .lang-switch a { color: #e36002; text-decoration: none; }
     </style>
   </head>
   <body>
+    <div id="static">
+      <h1>bazaar:1 — 地所どうしが見世棚を読む形</h1>
+      <p>この仕様の本文は OpenAPI の文書です: <a href="/protocol/bazaar-1.openapi.yaml">/protocol/bazaar-1.openapi.yaml</a></p>
+    </div>
+    <nav class="lang-switch">日本語 · <a href="/protocol/bazaar-1.en.html" hreflang="en">English</a></nav>
     <div id="app"></div>
     <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
     <script type="text/javascript">
-      Scalar.createApiReference('#app', {
-        "url": "/protocol/bazaar-1.openapi.yaml"})
+      if (window.Scalar) {
+        document.getElementById('static').remove()
+        Scalar.createApiReference('#app', {
+          "url": "/protocol/bazaar-1.openapi.yaml"})
+      }
     </script>
   </body>
 </html>
