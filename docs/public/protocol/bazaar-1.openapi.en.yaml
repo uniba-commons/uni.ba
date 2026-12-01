@@ -129,14 +129,14 @@ servers:
       estate:
         default: machiya-kikuchiharuma.fly.dev
 tags:
-  - name: Introduction
+  - name: Estate introduction
     description: An estate's introduction, readable by anyone.
   - name: Signed reads
     description: Reads between estates that have noted each other, signed.
 paths:
   /.well-known/bazaar:
     get:
-      tags: [Introduction]
+      tags: [Estate introduction]
       operationId: introduce
       summary: Read the introduction
       description: Readable without authentication. Fields not in this table may be present. An estate that does not publish a name answers 404.
