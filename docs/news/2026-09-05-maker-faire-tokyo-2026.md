@@ -11,9 +11,13 @@ thumbnail: 2026-09-05-maker-faire-tokyo-2026-garage.jpg
 
 ![UNIBA GARAGE](./2026-09-05-maker-faire-tokyo-2026-garage.jpg)
 
-UNIBA GARAGE は、2026年9月5日(土)・6日(日)の2日間、有明GYM-EX で開催される Maker Faire Tokyo 2026 に「UNIBA / Garage」として出展します。ブースは **I-05-04**、カテゴリーは「クラフト」「企業内の部活動」です。
+UNIBA GARAGE は、2026年9月5日(土)・6日(日)の2日間、有明GYM-EX で開催された Maker Faire Tokyo 2026 に「UNIBA / Garage」として出展しました。ブースは **I-05-04**、カテゴリーは「クラフト」「企業内の部活動」です。
 
-UNIBA の中に立ち上げた、新しいことに挑み夢中で取り組める場が Garage です。今回の展示では、Garage に集まったメンバーが、それぞれの興味や試行錯誤から生まれた作品を紹介します。
+UNIBA の中に立ち上げた、新しいことに挑み夢中で取り組める場が Garage です。今回の展示では、Garage に集まったメンバーが、それぞれの興味や試行錯誤から生まれた作品を紹介しました。
+
+会場の様子と出展作品のレポートを note に公開しました。
+
+- [【現地レポ】UNIBA Garage Meets Maker Faire Tokyo 2026 : 有明GYM-EXで見つけた技癢と、ノスタルジア（note）](https://note.com/unibainc/n/nf0a5f0d00d96)
 
 - [Maker Faire Tokyo 2026 イベント公式ページ](https://makezine.jp/event/mft2026/)
 - [出展者ページ: UNIBA / Garage](https://makezine.jp/event/makers-mft2026/m0113/)
@@ -23,7 +27,7 @@ UNIBA の中に立ち上げた、新しいことに挑み夢中で取り組め�
 
 ### Keycap Generator
 
-Webブラウザ上で動く、オリジナルのキーキャップを自由にデザインできる3Dデザインツール。生成したモデルデータを会場で3Dプリントし、来場者にプレゼントします。
+Webブラウザ上で動く、オリジナルのキーキャップを自由にデザインできる3Dデザインツール。
 
 ![キーキャップジェネレーターの画面。絵文字をあしらったキーキャップをデザインしている様子](./2026-09-05-maker-faire-tokyo-2026-keycap-generator.jpg)
 
@@ -45,8 +49,9 @@ Webブラウザ上で動く、オリジナルのキーキャップを自由に�
 
 ![竹に組み込んだLEDと、5色のボタンが並ぶ操作台](./2026-09-05-maker-faire-tokyo-2026-lightbar.jpg)
 
+### Clack Pad
 
-### ゲームコントローラー
+自分の手に合うように、基板の設計から筐体まで自作した格闘ゲーム用のコントローラー。
 
 ![3Dプリントで作られたゲームコントローラー](./2026-09-05-maker-faire-tokyo-2026-controller.jpg)
 
