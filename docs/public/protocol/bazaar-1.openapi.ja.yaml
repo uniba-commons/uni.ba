@@ -171,6 +171,9 @@ paths:
         - 読む側は、読む者が住む自分の machiya ごとに、別々に要求を送ります。一回の読みで、相手への要求が何本にもなりえます。
         - `role: true` の要求には、役にも見せると選ばれた一枚(`+roles`)だけが当たります。`role` が無いときは `false` です。
         - POST だけを受け、ほかには `405` を返します。返事には `cache-control: no-store` を付けます。返事には署名しません(HTTPS だけです)。
+        - **ページ。** 主は、チラ裏の品のほかに、知識ベースのページを見世棚に並べられる。答えの各屋号は、読み手に見せたページを `pages` に並べ、本文は頭だけ(UTF-8 で 4096 バイトまで、字の途中では切らない)を載せる。ページの全部は `/-/bazaar/page` で一枚ずつ読む。
+        - **続き。** 答え全体は 1 MiB(1048576 バイト)まで。越えるところでページを足すのをやめ、答えの一番上に `pages_next` を付ける。一つの答えには、少なくとも一枚入れる。ページは屋号の順、パスの順。続けるには、同じ頼みに `pages_next` を足して送る(署名と nonce は新しく)。続きの答えはページのある屋号だけで、`events`・`handling`・`shelves` は空。見せてよいかは頼むたびに確かめ直す。読めない `pages_next` は `400`。読む側は 8 回までたどり、届かなければ読めた分を部分として扱う。
+        - `pages` を知らない読み手は、それを読み飛ばし、品はそのまま読める。
       security:
         - estate: []
           signature: []
@@ -199,6 +202,51 @@ paths:
               schema: { type: string }
         "405":
           description: POST でない
+  /-/bazaar/page:
+    post:
+      tags: [Signed reads]
+      operationId: readPage
+      summary: 見せられたページを一枚読む
+      description: |
+        宛先の地所の屋号 `house` が、読み手に見せた見世棚に並べた知識ベースのページを、一枚まるごと読む。署名は `/-/bazaar/storefront` と同じ。
+
+        - 見せない場合は、すべて同じ答え(`404` と `{"page": null}`)にする:並べていない、読み手が見せ先でない、知識ベースの公開の決まりで止めた、無いページ、無い屋号、読めないパス。
+        - storefront の欄にせず別の口にしたのは、前の版の地所が棚をまるごと返さず、`404` で分かるようにするため。
+      security:
+        - estate: []
+          signature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PageRequest" }
+      responses:
+        "200":
+          description: ページ
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [page]
+                properties:
+                  page: { $ref: "#/components/schemas/Page" }
+        "401":
+          description: 署名を確かめられない。本文は理由の一行(署名なし、合わない、控えていない地所、宛先違い、窓の外、同じ nonce)
+          content:
+            text/plain:
+              schema: { type: string }
+        "404":
+          description: 見せない(どの理由でも同じ答え)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page: { type: "null" }
+        "405":
+          description: POST でない
+        "413":
+          description: 本文が 64 KiB を超える
   /-/bazaar/house:
     post:
       tags: [署名した読み]
@@ -300,6 +348,7 @@ components:
         houses:
           type: array
           items: { $ref: "#/components/schemas/House" }
+        pages_next: { type: string, description: "1 MiB でページを足すのをやめたときに付く。次の storefront の頼みに、そのまま足して送る。読み手には中身の分からない文字" }
       additionalProperties: true
     House:
       type: object
@@ -315,6 +364,56 @@ components:
           type: object
           description: 一枚(chiraura の id)ごとの扱い
           additionalProperties: { $ref: "#/components/schemas/Handling" }
+        pages:
+          type: array
+          description: "この屋号の、読み手に見せた知識ベースのページ(任意)。本文は頭だけ。全部は /-/bazaar/page で読む"
+          items: { $ref: "#/components/schemas/PageSummary" }
+      additionalProperties: true
+    PageRequest:
+      allOf:
+        - { $ref: "#/components/schemas/ReadRequest" }
+        - type: object
+          required: [house, path]
+          properties:
+            house: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: 見せる側の屋号(宛先の地所の machiya) }
+            path: { type: string, maxLength: 400, description: 知識ベースの root からのページのパス(PageSummary と同じ) }
+    PageSummary:
+      type: object
+      required: [path, title, description, head, edges, handling]
+      properties:
+        path: { type: string, maxLength: 400, description: 知識ベースの root から。/ で始まらず、.・..・空の区切りを含まない }
+        title: { type: [string, "null"] }
+        description: { type: [string, "null"] }
+        head: { type: string, description: 本文の頭。UTF-8 で 4096 バイトまで、字の途中では切らない }
+        truncated: { type: boolean, const: true, description: 切ったときだけ付く }
+        edges:
+          type: array
+          description: ページどうしのリンク。両端とも、この読み手に見せたページのものだけ
+          items:
+            type: object
+            properties:
+              path: { type: string }
+              section: { type: string }
+              direction: { type: string }
+        handling: { $ref: "#/components/schemas/Handling" }
+      additionalProperties: true
+    Page:
+      type: object
+      required: [path, body, handling]
+      properties:
+        path: { type: string }
+        layer: { type: string }
+        type: { type: string }
+        title: { type: [string, "null"] }
+        description: { type: [string, "null"] }
+        source: { type: string }
+        license: { type: string }
+        timestamp: { type: string }
+        source_date: { type: string }
+        tags: { type: array, items: { type: string } }
+        frontmatter: { type: object, additionalProperties: true }
+        body: { type: string, description: 本文の全部(Markdown) }
+        handling: { $ref: "#/components/schemas/Handling" }
       additionalProperties: true
     Event:
       type: object

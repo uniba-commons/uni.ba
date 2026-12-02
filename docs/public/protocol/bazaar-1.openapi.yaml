@@ -171,6 +171,9 @@ paths:
         - The reader sends a separate request for each of its own machiya the reader lives in. One read may take several requests to the other estate.
         - A request with `role: true` matches only pieces chosen to be shown to roles as well (`+roles`). Without `role`, it is `false`.
         - Only POST is accepted; anything else gets `405`. The answer carries `cache-control: no-store`. Answers are not signed (HTTPS only).
+        - **Pages.** Besides chiraura pieces, an owner may place knowledge-base pages on a shelf. Each house in the answer lists the pages shown to the reader in `pages`, with only the head of each body (at most 4096 bytes of UTF-8, not cut inside a character). The full page is read one at a time from `/-/bazaar/page`.
+        - **Continuation.** A whole answer is at most 1 MiB (1048576 bytes). Where it would go over, the answer stops adding pages and carries `pages_next` at the top; it always holds at least one page. Pages come in house order, then path order. To go on, send the same request with `pages_next` added, with a new signature and nonce. A continued answer holds only houses with pages; their `events`, `handling` and `shelves` are empty. Whether a page may be shown is checked again on every request. An unreadable `pages_next` gets `400`. A reader follows at most 8 continuations and otherwise reports what it has as partial.
+        - A reader that does not know `pages` ignores it and still reads the pieces.
       security:
         - estate: []
           signature: []
@@ -199,6 +202,51 @@ paths:
               schema: { type: string }
         "405":
           description: Not POST
+  /-/bazaar/page:
+    post:
+      tags: [Signed reads]
+      operationId: readPage
+      summary: Read one page shown to you
+      description: |
+        Reads the whole of one knowledge-base page that the house `house` of the addressed estate placed on a shelf shown to the reader. Signed like `/-/bazaar/storefront`.
+
+        - Every case in which the page is not shown gets the same answer, `404` with `{"page": null}`: not placed, the reader is not who it is shown to, stopped by the knowledge base's own publication rule, no such page, no such house, an unreadable path.
+        - A separate endpoint rather than a field of the storefront, so that an estate on an older version answers `404` instead of returning its whole shelf.
+      security:
+        - estate: []
+          signature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PageRequest" }
+      responses:
+        "200":
+          description: The page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [page]
+                properties:
+                  page: { $ref: "#/components/schemas/Page" }
+        "401":
+          description: Signature not accepted. The body is a one-line reason (no signature, mismatch, estate not noted, wrong addressee, outside the time window, nonce reused)
+          content:
+            text/plain:
+              schema: { type: string }
+        "404":
+          description: Not shown (the same answer for every reason)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page: { type: "null" }
+        "405":
+          description: Not POST
+        "413":
+          description: The body is over 64 KiB
   /-/bazaar/house:
     post:
       tags: [Signed reads]
@@ -300,6 +348,7 @@ components:
         houses:
           type: array
           items: { $ref: "#/components/schemas/House" }
+        pages_next: { type: string, description: "Present when the answer stopped adding pages at 1 MiB. Send it back unchanged in the next storefront request to go on. Opaque to the reader" }
       additionalProperties: true
     House:
       type: object
@@ -315,6 +364,56 @@ components:
           type: object
           description: How each piece (by chiraura id) is to be handled
           additionalProperties: { $ref: "#/components/schemas/Handling" }
+        pages:
+          type: array
+          description: "Knowledge-base pages of this house shown to the reader (optional). Only the head of each body; read the whole page from /-/bazaar/page"
+          items: { $ref: "#/components/schemas/PageSummary" }
+      additionalProperties: true
+    PageRequest:
+      allOf:
+        - { $ref: "#/components/schemas/ReadRequest" }
+        - type: object
+          required: [house, path]
+          properties:
+            house: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: "The showing side's house name (a machiya of the addressed estate)" }
+            path: { type: string, maxLength: 400, description: "The page's path from the knowledge base's root, as in PageSummary" }
+    PageSummary:
+      type: object
+      required: [path, title, description, head, edges, handling]
+      properties:
+        path: { type: string, maxLength: 400, description: "From the knowledge base's root. Does not start with /, and has no ., .. or empty segments" }
+        title: { type: [string, "null"] }
+        description: { type: [string, "null"] }
+        head: { type: string, description: "The head of the body: at most 4096 bytes of UTF-8, not cut inside a character" }
+        truncated: { type: boolean, const: true, description: Present only when the body was cut }
+        edges:
+          type: array
+          description: Links between pages, only where both ends are pages shown to this reader
+          items:
+            type: object
+            properties:
+              path: { type: string }
+              section: { type: string }
+              direction: { type: string }
+        handling: { $ref: "#/components/schemas/Handling" }
+      additionalProperties: true
+    Page:
+      type: object
+      required: [path, body, handling]
+      properties:
+        path: { type: string }
+        layer: { type: string }
+        type: { type: string }
+        title: { type: [string, "null"] }
+        description: { type: [string, "null"] }
+        source: { type: string }
+        license: { type: string }
+        timestamp: { type: string }
+        source_date: { type: string }
+        tags: { type: array, items: { type: string } }
+        frontmatter: { type: object, additionalProperties: true }
+        body: { type: string, description: The whole body (Markdown) }
+        handling: { $ref: "#/components/schemas/Handling" }
       additionalProperties: true
     Event:
       type: object
