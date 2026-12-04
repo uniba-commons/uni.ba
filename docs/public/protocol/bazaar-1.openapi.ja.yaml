@@ -316,6 +316,21 @@ components:
             name: { type: string, description: 型の名前 }
             version: { type: string, maxLength: 64, description: 型の版(任意) }
             docs: { type: string, format: uri, description: 型のドキュメントのありか(https) }
+        map:
+          type: object
+          description: この地所の地図に建つ家を、通りから見えるとおりに(任意)。家を地図に出さない地所は、この項目を出さない。知らない読み手は飛ばす。
+          properties:
+            signs:
+              type: array
+              description: 主が看板を掛けた家。載せるのは、主が看板に出したものだけ。
+              items:
+                type: object
+                required: [house]
+                properties:
+                  house: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: 屋号 }
+                  line: { type: string, maxLength: 280, description: 看板のひとこと(任意) }
+                  owner: { type: string, maxLength: 80, description: 主が看板に出した名(任意) }
+            unsigned: { type: integer, minimum: 0, description: 看板を掛けずに建っている家の数。ここでは名を出さない。 }
       additionalProperties: true
     ReadRequest:
       type: object
