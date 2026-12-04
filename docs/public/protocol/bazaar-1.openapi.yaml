@@ -316,6 +316,21 @@ components:
             name: { type: string, description: "The kit's name" }
             version: { type: string, maxLength: 64, description: "The kit's version (optional)" }
             docs: { type: string, format: uri, description: "Where the kit's documentation is (https)" }
+        map:
+          type: object
+          description: "The houses on this estate's map, as seen from the street (optional). An estate that keeps its houses off the map leaves this out. A reader that does not know it skips it."
+          properties:
+            signs:
+              type: array
+              description: "Houses whose owner hung a signboard. Only what the owner put on the signboard."
+              items:
+                type: object
+                required: [house]
+                properties:
+                  house: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: "The house name (yago)" }
+                  line: { type: string, maxLength: 280, description: "The signboard's line (optional)" }
+                  owner: { type: string, maxLength: 80, description: "The name the owner gives on the signboard (optional)" }
+            unsigned: { type: integer, minimum: 0, description: "How many houses stand without a signboard. They have no name here." }
       additionalProperties: true
     ReadRequest:
       type: object
