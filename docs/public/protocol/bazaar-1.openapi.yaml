@@ -108,7 +108,7 @@ info:
     - **Which request carries it.** Carry an entry only in a request for the house whose residents it was shown to (the `machiya` of the request that brought it), and only in a request from a person (`role` false). A request for another house or from a role would not see it, and the entry would be discarded.
     - **When a request fails.** If a request carrying `read` could not be delivered (`unreachable`, `timeout`), keep the entries for the next one. Raising a mark twice is the same as raising it once.
     - **Limits.** A showing estate may read only part of a long `read` (for example the first 500 entries) and ignore the rest. A reading estate sends what is left in later requests.
-    - **Showing the mark.** The showing estate may show the mark to the reader, as `read` in `House` (pieces) and `PageSummary` (pages). The mark belongs to the piece, so anyone it is shown to may see it. A reader that gets no mark for a piece shows neither "read" nor "not yet".
+    - **Showing the mark.** The showing estate may show the mark to the reader, as `read` in `House` (pieces) and `PageSummary` (pages). The mark belongs to the piece, so anyone it is shown to may see it. A reader that gets no mark for a piece shows neither "read" nor "not yet". An estate that shows marks includes the fields even when empty (`[]`, `false`), since their presence is how a reader knows marks are shown. A `read` that is not an array (in `House`) or not a boolean (in `PageSummary`) is read as absent; it does not make the answer malformed.
     - An estate that does not know `read` ignores it (rule 2 below). An estate that keeps no marks ignores it too.
 
     ## When versions differ
