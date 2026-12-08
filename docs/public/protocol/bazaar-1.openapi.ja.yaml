@@ -99,6 +99,14 @@ info:
     - 答えは 30 秒まで覚えてよいです。読めなかったことは覚えず、次に訊き直します。
     - 見せる側が棚から下げると、読む側では、覚えていた分が切れたあとから見えなくなります。すでに読まれたものは取り戻せません。
 
+    ## 読まれた印
+
+    地所は、品とページのそれぞれに印を一つ付けてかまいません。印が言うのは、書いた人の外の誰かが本文を取ったかどうかだけです。誰が読んだか、何人が読んだかは覚えません。別の地所で読まれた分の印を立てるために、読む側の地所は、読んだものを次の要求に載せて運びます。
+
+    - **読む側。** 別の地所の品やページの本文を取ったら、どれを取ったか(`house` と `chiraura`、または `house` と `path`)だけを覚えます。誰が、いつ読んだかは覚えません。その地所への次の `/-/bazaar/storefront` か `/-/bazaar/page` の要求の `read` に載せ、送ったら忘れます。一覧を見ただけの分と、役が場のために引いた分は運びません。
+    - **見せる側。** `read` のうち、その要求に見えている品とページにだけ印を立てます。見えていないものは、何も言わずに捨てます。印を立てても立てなくても、返事は同じです。印が持つのは、品かページと、見せる側の地所の時刻だけです(`at` は使いません)。要求の `from`・`machiya`・`role`・`viewer` と組にして残さず、`read` をログにも書きません。
+    - `read` を知らない地所は無視します(下の規則 2)。印を付けない地所も無視します。
+
     ## 版がずれたとき
 
     1. **版の中では足すだけ。** `bazaar: 1` のあいだは、名乗り・要求・返事の項目を、消さない・名前を変えない・意味を変えない。足すのはかまいません。入口も足すだけにします。
@@ -316,6 +324,21 @@ components:
             name: { type: string, description: 型の名前 }
             version: { type: string, maxLength: 64, description: 型の版(任意) }
             docs: { type: string, format: uri, description: 型のドキュメントのありか(https) }
+        map:
+          type: object
+          description: この地所の地図に建つ家を、通りから見えるとおりに(任意)。家を地図に出さない地所は、この項目を出さない。知らない読み手は飛ばす。
+          properties:
+            signs:
+              type: array
+              description: 主が看板を掛けた家。載せるのは、主が看板に出したものだけ。
+              items:
+                type: object
+                required: [house]
+                properties:
+                  house: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: 屋号 }
+                  line: { type: string, maxLength: 280, description: 看板のひとこと(任意) }
+                  owner: { type: string, maxLength: 80, description: 主が看板に出した名(任意) }
+            unsigned: { type: integer, minimum: 0, description: 看板を掛けずに建っている家の数。ここでは名を出さない。 }
       additionalProperties: true
     ReadRequest:
       type: object
@@ -328,6 +351,17 @@ components:
         viewer: { type: string, description: ログのための名前。見せる範囲を決めるのには使わない }
         at: { type: string, format: date-time, description: 送った時刻。タイムゾーンの付いた RFC 3339 }
         nonce: { type: string, minLength: 16, description: 一度だけ使う乱数 }
+        read:
+          type: array
+          description: "任意。前の要求のあと、送る側の地所の読み手が本文を取った、宛先の地所の品とページ(「読まれた印」)。読んだ人と時刻は載せない"
+          items:
+            type: object
+            required: [house]
+            properties:
+              house: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: 見せる側の屋号 }
+              chiraura: { type: string, description: 品の id(品のとき) }
+              path: { type: string, maxLength: 400, description: ページの path(ページのとき) }
+            additionalProperties: true
       additionalProperties: true
     HouseRequest:
       type: object

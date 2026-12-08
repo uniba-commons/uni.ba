@@ -99,6 +99,14 @@ info:
     - Answers may be remembered for up to 30 seconds. Failures are not remembered; ask again next time.
     - When the showing estate takes a piece off its shelf, the reader stops seeing it once what it remembered expires. What was already read cannot be taken back.
 
+    ## Read marks
+
+    An estate may put one mark on each piece and page: whether someone other than the writer has taken its whole body. It does not keep who read it or how many did. To raise the mark for a read made in another estate, the reading estate carries what it read in its next request.
+
+    - **Reading side.** When a reader takes the whole body of a piece or page from another estate, remember only which one (`house` and `chiraura`, or `house` and `path`). Do not remember who read it or when. Put them in `read` of the next `/-/bazaar/storefront` or `/-/bazaar/page` request to that estate, then forget them. Reads that only listed pieces, and reads a role made for a place, are not carried.
+    - **Showing side.** Raise the mark only on entries of `read` that are shown to that request. Discard the rest without saying so. The answer is the same whether or not a mark was raised. The mark carries only the piece or page and the showing estate's own time (not `at`). It is never kept together with the request's `from`, `machiya`, `role` or `viewer`, and `read` is not written to logs.
+    - An estate that does not know `read` ignores it (rule 2 below). An estate that keeps no marks ignores it too.
+
     ## When versions differ
 
     1. **Within a version, only add.** While `bazaar: 1` holds, fields of the introduction, requests and answers are not removed, renamed or given a new meaning. Adding is fine. Endpoints are only added too.
@@ -316,6 +324,21 @@ components:
             name: { type: string, description: "The kit's name" }
             version: { type: string, maxLength: 64, description: "The kit's version (optional)" }
             docs: { type: string, format: uri, description: "Where the kit's documentation is (https)" }
+        map:
+          type: object
+          description: "The houses on this estate's map, as seen from the street (optional). An estate that keeps its houses off the map leaves this out. A reader that does not know it skips it."
+          properties:
+            signs:
+              type: array
+              description: "Houses whose owner hung a signboard. Only what the owner put on the signboard."
+              items:
+                type: object
+                required: [house]
+                properties:
+                  house: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: "The house name (yago)" }
+                  line: { type: string, maxLength: 280, description: "The signboard's line (optional)" }
+                  owner: { type: string, maxLength: 80, description: "The name the owner gives on the signboard (optional)" }
+            unsigned: { type: integer, minimum: 0, description: "How many houses stand without a signboard. They have no name here." }
       additionalProperties: true
     ReadRequest:
       type: object
@@ -328,6 +351,17 @@ components:
         viewer: { type: string, description: A name for logs. Not used to decide what is shown }
         at: { type: string, format: date-time, description: When it was sent. RFC 3339 with a time zone }
         nonce: { type: string, minLength: 16, description: A random value used once }
+        read:
+          type: array
+          description: "Optional. Pieces and pages of the addressed estate whose whole body a reader of the sending estate took since the last request (see Read marks). Carries no reader and no time"
+          items:
+            type: object
+            required: [house]
+            properties:
+              house: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,39}$", description: "The showing side's house name" }
+              chiraura: { type: string, description: "The piece's id (for a piece)" }
+              path: { type: string, maxLength: 400, description: "The page's path (for a page)" }
+            additionalProperties: true
       additionalProperties: true
     HouseRequest:
       type: object
