@@ -105,6 +105,10 @@ info:
 
     - **Reading side.** When a reader takes the whole body of a piece or page from another estate, remember only which one (`house` and `chiraura`, or `house` and `path`). Do not remember who read it or when. Put them in `read` of the next `/-/bazaar/storefront` or `/-/bazaar/page` request to that estate, then forget them. Reads that only listed pieces, and reads a role made for a place, are not carried.
     - **Showing side.** Raise the mark only on entries of `read` that are shown to that request. Discard the rest without saying so. The answer is the same whether or not a mark was raised. The mark carries only the piece or page and the showing estate's own time (not `at`). It is never kept together with the request's `from`, `machiya`, `role` or `viewer`, and `read` is not written to logs.
+    - **Which request carries it.** Carry an entry only in a request for the house whose residents it was shown to (the `machiya` of the request that brought it), and only in a request from a person (`role` false). A request for another house or from a role would not see it, and the entry would be discarded.
+    - **When a request fails.** If a request carrying `read` could not be delivered (`unreachable`, `timeout`), keep the entries for the next one. Raising a mark twice is the same as raising it once.
+    - **Limits.** A showing estate may read only part of a long `read` (for example the first 500 entries) and ignore the rest. A reading estate sends what is left in later requests.
+    - **Showing the mark.** The showing estate may show the mark to the reader, as `read` in `House` (pieces) and `PageSummary` (pages). The mark belongs to the piece, so anyone it is shown to may see it. A reader that gets no mark for a piece shows neither "read" nor "not yet".
     - An estate that does not know `read` ignores it (rule 2 below). An estate that keeps no marks ignores it too.
 
     ## When versions differ
@@ -402,6 +406,10 @@ components:
           type: array
           description: "Knowledge-base pages of this house shown to the reader (optional). Only the head of each body; read the whole page from /-/bazaar/page"
           items: { $ref: "#/components/schemas/PageSummary" }
+        read:
+          type: array
+          description: "Optional. Ids of the pieces in events that carry the read mark (see Read marks). Absent when the estate does not show marks"
+          items: { type: string }
       additionalProperties: true
     PageRequest:
       allOf:
@@ -420,6 +428,7 @@ components:
         description: { type: [string, "null"] }
         head: { type: string, description: "The head of the body: at most 4096 bytes of UTF-8, not cut inside a character" }
         truncated: { type: boolean, const: true, description: Present only when the body was cut }
+        read: { type: boolean, description: "Optional. Whether the page carries the read mark (see Read marks). Absent when the estate does not show marks" }
         edges:
           type: array
           description: Links between pages, only where both ends are pages shown to this reader

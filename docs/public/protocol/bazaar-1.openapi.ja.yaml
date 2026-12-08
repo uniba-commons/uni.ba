@@ -105,6 +105,10 @@ info:
 
     - **読む側。** 別の地所の品やページの本文を取ったら、どれを取ったか(`house` と `chiraura`、または `house` と `path`)だけを覚えます。誰が、いつ読んだかは覚えません。その地所への次の `/-/bazaar/storefront` か `/-/bazaar/page` の要求の `read` に載せ、送ったら忘れます。一覧を見ただけの分と、役が場のために引いた分は運びません。
     - **見せる側。** `read` のうち、その要求に見えている品とページにだけ印を立てます。見えていないものは、何も言わずに捨てます。印を立てても立てなくても、返事は同じです。印が持つのは、品かページと、見せる側の地所の時刻だけです(`at` は使いません)。要求の `from`・`machiya`・`role`・`viewer` と組にして残さず、`read` をログにも書きません。
+    - **どの要求に載せるか。** 品を届けた屋号(それを運んだ要求の `machiya`)への要求で、人の要求(`role` が false)にだけ載せます。別の屋号や役の要求には見えないので、載せても捨てられます。
+    - **届かなかったとき。** `read` を載せた要求が届かなかった(`unreachable`・`timeout`)ときは、次の要求に回します。印は何度立てても一度と同じです。
+    - **上限。** 見せる側は、長い `read` の一部(たとえば先頭の 500 件)だけを読み、残りを無視してかまいません。読む側は、残りを後の要求で送ります。
+    - **印を見せる。** 見せる側は、印を読み手に見せてかまいません。品は `House` の `read`、ページは `PageSummary` の `read` で見せます。印は品のものなので、その品を見せた相手なら誰に見えてもかまいません。印が届かなかった品は、読む側で「読まれた」とも「まだ」とも見せません。
     - `read` を知らない地所は無視します(下の規則 2)。印を付けない地所も無視します。
 
     ## 版がずれたとき
@@ -402,6 +406,10 @@ components:
           type: array
           description: "この屋号の、読み手に見せた知識ベースのページ(任意)。本文は頭だけ。全部は /-/bazaar/page で読む"
           items: { $ref: "#/components/schemas/PageSummary" }
+        read:
+          type: array
+          description: "任意。events の品のうち、読まれた印の付いたものの id(「読まれた印」)。印を見せない地所は付けない"
+          items: { type: string }
       additionalProperties: true
     PageRequest:
       allOf:
@@ -420,6 +428,7 @@ components:
         description: { type: [string, "null"] }
         head: { type: string, description: 本文の頭。UTF-8 で 4096 バイトまで、字の途中では切らない }
         truncated: { type: boolean, const: true, description: 切ったときだけ付く }
+        read: { type: boolean, description: 任意。ページに読まれた印が付いているか(「読まれた印」)。印を見せない地所は付けない }
         edges:
           type: array
           description: ページどうしのリンク。両端とも、この読み手に見せたページのものだけ
