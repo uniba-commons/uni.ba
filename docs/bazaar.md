@@ -17,13 +17,13 @@ outline: [2, 2]
 |---|---|---|
 | 地所 | 機械一台の上の土地。一つのファイル(`estate.yaml`)から立つ。手元の試しの地所も、同じ道具で立つ | [district](https://bazaar-district.netlify.app/ja/) |
 | machiya | 地所の上の、名のある家。知識ベースとチラ裏を持つ。見世棚に並べたものだけが、外から読める | [machiya](https://machiya-app.netlify.app/) |
-| gonbe | 役を務める身体。Discord・Slack・声・会議に居て、家を読み、答える | [gonbe](https://gonbe.netlify.app/) |
+| gonbe | 役を務める身体。Discord に居て、家を読み、答える | [gonbe](https://gonbe.netlify.app/) |
 | renju | チームのページを読む。顔ぶれ、役を呼ぶ名、番と上限、議題 | [district](https://bazaar-district.netlify.app/ja/) |
 | floor | いまのための場を立て、誰が入れるかを家に訊く。記録は持たない | [district](https://bazaar-district.netlify.app/ja/) |
 | endai | floor の場を、Discord のチャンネルに映す | [district](https://bazaar-district.netlify.app/ja/) |
 | bazaar:1 | 地所が、自分の名と部品の版を答える決まり | [bazaar:1](/protocol/bazaar-1.ja.html){target="_self"} |
 
-リポジトリは [uniba-commons](https://github.com/uniba-commons) に在り、メンバーが読めます。入口は [Discord](https://discord.gg/gy2EZaWe2E) です。
+部品のリポジトリは [uniba-commons](https://github.com/uniba-commons) に在り、メンバーだけが読めます。入口は [Discord](https://discord.gg/gy2EZaWe2E) です。
 
 ## 乗せ方
 
@@ -33,7 +33,7 @@ outline: [2, 2]
 4. チームにするなら、チームのページを一枚書く。
 5. 場を立て、人と役がそこで話す。
 
-手順は [district の Getting started](https://bazaar-district.netlify.app/ja/) に在ります。
+メンバーは、district のリポジトリの README から始めます。
 
 ## 考えていること
 
