@@ -16,8 +16,8 @@ outline: [2, 2]
 | 名前 | 何か | 読む所 |
 |---|---|---|
 | 地所 | 機械一台の上の土地。一つのファイル(`estate.yaml`)から立つ。手元の試しの地所も、同じ道具で立つ | [district](https://bazaar-district.netlify.app/ja/) |
-| machiya | 地所の上の、名のある家。知識ベースとチラ裏を持つ。見世棚に並べたものだけが、外から読める | [machiya](https://machiya-app.netlify.app/) |
-| gonbe | 役を務める身体。Discord・Slack・声の場・floor に居て、家を読み、答え、書く | [gonbe](https://gonbe.netlify.app/) |
+| machiya | 地所の上の、名のある家。知識ベースとチラ裏を持つ。見世棚に並べたものだけが、外から読める | [machiya](https://machiya-app.netlify.app/ja/) |
+| gonbe | 役を務める身体。Discord・Slack・声の場・floor に居て、家を読み、答え、書く | [gonbe](https://gonbe.netlify.app/ja/) |
 | renju | チームのページを読む。顔ぶれ、役を呼ぶ名、番と上限、議題 | [district](https://bazaar-district.netlify.app/ja/) |
 | floor | いまのための場を立て、誰が入れるかを家に訊く。記録は持たない | [district](https://bazaar-district.netlify.app/ja/) |
 | endai | floor の場を、Discord のチャンネルに映す | [district](https://bazaar-district.netlify.app/ja/) |
