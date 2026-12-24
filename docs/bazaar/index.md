@@ -38,4 +38,10 @@ outline: [2, 2]
 | [floor](./floor) | いま話すための場を立てる |
 | [endai](./endai) | その場を、Discord のチャンネルに映す |
 
-地所どうしが互いの見世棚を読む形は、[bazaar:1](/protocol/bazaar-1.ja.html){target="_self"} という決まりに在ります。
+地所どうしが互いの見世棚を読む形は、[bazaar:1](/protocol/bazaar-1.ja.html){target="_self"} という決まりに在ります。人が場ごとに名乗る形は、[Persona Protocol](https://persona-protocol.netlify.app/) という決まりに在ります。
+
+## 考えていること
+
+目指している形です。いまの道具は、まだこのとおりには作られていません。
+
+- **互いにひらく。** 家は見世棚を、人は名乗りを、場ごとにひらく。ひっこめられる。ひらいた先で、対等に扱われる。
