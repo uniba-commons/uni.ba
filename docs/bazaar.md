@@ -5,39 +5,48 @@ outline: [2, 2]
 
 # バザールに乗せる
 
-バザールは、作りかけのものを置き、人と役が居合わせるための地面です。どんな場にするか、どんな道具を置くか、どんな身体を入れるかは、置く人がそれぞれ選びます。
+## バザールは、どこに在る何か
 
-仕事のチームも、会議も、作品も、同じ地面に乗ります。
+バザールは、作りかけのものが置かれ、人と役が居合わせる所です。いま、三つの所に在ります。
 
-## いま在るもの
-
-出ている版で動いているものです。
-
-| 名前 | 何か | 読む所 |
+| どこ | 何 | 入口 |
 |---|---|---|
-| 地所 | 機械一台の上の土地。一つのファイル(`estate.yaml`)から立つ。手元の試しの地所も、同じ道具で立つ | [district](https://bazaar-district.netlify.app/ja/) |
-| machiya | 地所の上の、名のある家。知識ベースとチラ裏を持つ。見世棚に並べたものだけが、外から読める | [machiya](https://machiya-app.netlify.app/ja/) |
-| gonbe | 役を務める身体。Discord・Slack・声の場・floor に居て、家を読み、答え、書く | [gonbe](https://gonbe.netlify.app/ja/) |
-| renju | チームのページを読む。顔ぶれ、役を呼ぶ名、番と上限、議題 | [district](https://bazaar-district.netlify.app/ja/) |
-| floor | いまのための場を立て、誰が入れるかを家に訊く。記録は持たない | [district](https://bazaar-district.netlify.app/ja/) |
-| endai | floor の場を、Discord のチャンネルに映す | [district](https://bazaar-district.netlify.app/ja/) |
-| bazaar:1 | 地所どうしが、互いの見世棚を読む形の決まり。地所が自分の名と部品の版を答える所まで、動いている | [bazaar:1](/protocol/bazaar-1.ja.html){target="_self"} |
+| 拠点 | 鍵で入る、実際の場所と機材 | [なにかアクセス](https://nanika-access.uni.ba/) |
+| Discord | 人と役が、いま話している所 | [Discord](https://discord.gg/gy2EZaWe2E) |
+| 地所 | ネットの上の土地。機械一台の上に、家が建ち、役が住む | [district](https://bazaar-district.netlify.app/ja/) |
 
-部品のリポジトリは [uniba-commons](https://github.com/uniba-commons) に在り、メンバーだけが読めます。入口は [Discord](https://discord.gg/gy2EZaWe2E) です。
+プロジェクトを乗せるのは、地所です。
 
-## 乗せ方
+## 道具は九つ
 
-1. 手元に試しの地所を立てる。Docker と Node が要る。本番の鍵は使わない。
-2. 家を一軒建て、置きたいものを置く。
-3. 役を置く。役は家に住み、身体(gonbe)が務める。
-4. チームにするなら、チームのページを一枚書く。
-5. 場を立て、人と役がそこで話す。
+| 道具 | これで、できること |
+|---|---|
+| [Katsudou](https://katsudou-prd.teamenv.workers.dev/) | 活動を集め、表し、共有する |
+| [key.uni.ba](https://key.uni.ba/) | 鍵を使う、配る、もらう |
+| [なにかアクセス](https://nanika-access.uni.ba/) | 拠点を訪れ、場所と機材を使う |
+| [district](https://bazaar-district.netlify.app/ja/) | 一つのファイルから、自分の地所を立てる。本番の機械にも、手元の試しにも |
+| [machiya](https://machiya-app.netlify.app/ja/) | プロジェクトの知識と作りかけを、家に置く。見せるものだけを見世棚に並べる |
+| [gonbe](https://gonbe.netlify.app/ja/) | 役を置く。役は家を読み、Discord・Slack・声の場で答え、家に書く |
+| renju | 人と役を、チームにする。一枚のページで、顔ぶれと、役の呼び方と、番を決める |
+| floor | いま話すための場を立てる。場は記録を持たない |
+| endai | その場を、Discord のチャンネルに映す |
 
-手順は [district の「はじめる」](https://bazaar-district.netlify.app/ja/) に在ります。部品を取ってくるには、uniba-commons のメンバーであることが要ります。
+地所どうしが互いの見世棚を読む形は、[bazaar:1](/protocol/bazaar-1.ja.html){target="_self"} という決まりに在ります。
+
+## 乗せると、こうなる
+
+- プロジェクトの知識と作りかけが、一軒の家に在る。誰に何を見せるかは、家の主が選ぶ。
+- 役が家に住む。人が Discord で呼ぶと、家を読んで答え、書き残す。
+- 人と役が、一つのチームになる。番を渡し合って、調べ、書く。
+- 話す場は、要るときに立て、終われば畳む。
+
+## 始める
+
+手順は [district の「はじめる」](https://bazaar-district.netlify.app/ja/) に在ります。手元に試しの地所が立ちます。部品を取ってくるには、[uniba-commons](https://github.com/uniba-commons) のメンバーであることが要ります。入口は [Discord](https://discord.gg/gy2EZaWe2E) です。
 
 ## 考えていること
 
-ここから下は、目指している形です。いまの部品は、まだこのとおりには作られていません。
+ここから下は、目指している形です。いまの道具は、まだこのとおりには作られていません。
 
 - **床が、場の一般の形。** 床に機能が付くと、machiya や endai になる。machiya は、見世棚と座敷の区別で、中長期の暮らしを支える。endai は、プライバシーにゆるく、いまの話を支える。
 - **gonbe は、身体のデザインの土台。** 大きさも用途もさまざまな身体が、この上に出てくる。仕事の役も、言葉やモデルを持たずに場の読みから動く身体も、その一つ。
