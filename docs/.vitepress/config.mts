@@ -7,11 +7,28 @@ export default defineConfig({
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     nav: [
+      { text: 'バザールとは', link: '/bazaar/' },
       { text: 'bazaar:1', link: '/protocol/bazaar-1.html', target: '_self' },
       { text: 'Auth Docs', link: 'https://auth.uni.ba/docs' }
     ],
 
-    sidebar: [],
+    sidebar: {
+      '/bazaar/': [
+        { text: 'バザールとは', link: '/bazaar/' },
+        { text: 'バザールに乗せる', link: '/bazaar/noseru' },
+        {
+          text: '地所の道具',
+          items: [
+            { text: 'district', link: '/bazaar/district' },
+            { text: 'machiya', link: '/bazaar/machiya' },
+            { text: 'gonbe', link: '/bazaar/gonbe' },
+            { text: 'renju', link: '/bazaar/renju' },
+            { text: 'floor', link: '/bazaar/floor' },
+            { text: 'endai', link: '/bazaar/endai' }
+          ]
+        }
+      ]
+    },
 
     socialLinks: [
       { icon: 'discord', link: 'https://discord.gg/gy2EZaWe2E' },
