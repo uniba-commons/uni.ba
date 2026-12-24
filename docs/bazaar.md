@@ -21,7 +21,7 @@ outline: [2, 2]
 | renju | チームのページを読む。顔ぶれ、役を呼ぶ名、番と上限、議題 | [district](https://bazaar-district.netlify.app/ja/) |
 | floor | いまのための場を立て、誰が入れるかを家に訊く。記録は持たない | [district](https://bazaar-district.netlify.app/ja/) |
 | endai | floor の場を、Discord のチャンネルに映す | [district](https://bazaar-district.netlify.app/ja/) |
-| bazaar:1 | 地所が、自分の名と部品の版を答える決まり | [bazaar:1](/protocol/bazaar-1.ja.html){target="_self"} |
+| bazaar:1 | 地所どうしが、互いの見世棚を読む形の決まり。地所が自分の名と部品の版を答える所まで、動いている | [bazaar:1](/protocol/bazaar-1.ja.html){target="_self"} |
 
 部品のリポジトリは [uniba-commons](https://github.com/uniba-commons) に在り、メンバーだけが読めます。入口は [Discord](https://discord.gg/gy2EZaWe2E) です。
 
@@ -33,7 +33,7 @@ outline: [2, 2]
 4. チームにするなら、チームのページを一枚書く。
 5. 場を立て、人と役がそこで話す。
 
-メンバーは、district のリポジトリの README から始めます。
+手順は [district の「はじめる」](https://bazaar-district.netlify.app/ja/) に在ります。部品を取ってくるには、uniba-commons のメンバーであることが要ります。
 
 ## 考えていること
 
