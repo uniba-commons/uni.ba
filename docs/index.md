@@ -18,7 +18,7 @@ features:
   - icon: 🧺
     title: バザールに乗せる
     details: プロジェクトを置く/役と居合わせる
-    link: /bazaar
+    link: /bazaar/noseru
     linkText: 読む
   - icon: 🏃
     title: Katsudou
