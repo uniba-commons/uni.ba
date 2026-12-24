@@ -15,6 +15,11 @@ extraSilos:
     url: https://nanika-access.uni.ba/midoriso/garage-use
 
 features:
+  - icon: 🧺
+    title: バザールに乗せる
+    details: プロジェクトを置く/役と居合わせる
+    link: /bazaar
+    linkText: 読む
   - icon: 🏃
     title: Katsudou
     details: Katsudou を収集する/表現する/共有する
