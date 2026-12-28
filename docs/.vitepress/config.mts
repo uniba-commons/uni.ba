@@ -16,6 +16,7 @@ export default defineConfig({
       '/bazaar/': [
         { text: 'バザールとは', link: '/bazaar/' },
         { text: 'バザールに乗せる', link: '/bazaar/noseru' },
+        { text: 'バザールの道具', link: '/bazaar/tools' },
         {
           text: '地所の道具',
           items: [

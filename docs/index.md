@@ -16,9 +16,9 @@ extraSilos:
 
 features:
   - icon: 🧺
-    title: バザールに乗せる
-    details: プロジェクトを置く/役と居合わせる
-    link: /bazaar/noseru
+    title: バザールとは
+    details: 作りかけを持ち寄る/居合わせた人と手を入れる
+    link: /bazaar/
     linkText: 読む
   - icon: 🏃
     title: Katsudou
