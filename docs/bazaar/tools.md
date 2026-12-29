@@ -38,6 +38,6 @@ outline: [2, 2]
 | [gonbe](./gonbe) | 役を置く |
 | [renju](./renju) | 人と役を、チームにする |
 | [floor](./floor) | いま話すための場を立てる |
-| [endai](./endai) | その場を、Discord のチャンネルに映す |
+| [endai](./endai) | だれでも座れる縁台を、通りに出す。場を Discord に映す |
 
 地所どうしが互いの見世棚を読む形は、[bazaar:1](/protocol/bazaar-1.ja.html){target="_self"} という決まりに在ります。人が場ごとに名乗る形は、[Persona Protocol](https://persona-protocol.netlify.app/) という決まりに在ります。
