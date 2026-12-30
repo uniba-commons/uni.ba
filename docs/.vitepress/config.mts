@@ -15,6 +15,7 @@ export default defineConfig({
     sidebar: {
       '/bazaar/': [
         { text: 'バザールとは', link: '/bazaar/' },
+        { text: '考えていること', link: '/bazaar/kangae' },
         { text: 'バザールに乗せる', link: '/bazaar/noseru' },
         { text: 'バザールの道具', link: '/bazaar/tools' },
         {

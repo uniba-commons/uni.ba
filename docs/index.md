@@ -17,7 +17,7 @@ extraSilos:
 features:
   - icon: 🧺
     title: バザールとは
-    details: 作りかけを持ち寄る/居合わせた人と手を入れる
+    details: 持ち込まれたものが使われ、書きかえられ、人から人へ渡っていく
     link: /bazaar/
     linkText: 読む
   - icon: 🏃
