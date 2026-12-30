@@ -15,6 +15,11 @@ extraSilos:
     url: https://nanika-access.uni.ba/midoriso/garage-use
 
 features:
+  - icon: 🧺
+    title: バザールとは
+    details: 持ち込まれたものが使われ、書きかえられ、人から人へ渡っていく
+    link: /bazaar/
+    linkText: 読む
   - icon: 🏃
     title: Katsudou
     details: Katsudou を収集する/表現する/共有する
